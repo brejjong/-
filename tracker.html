@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="금주도우미">
+<title>금주도우미</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#0f0f0f;color:#f0ede6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-weight:300;overflow-x:hidden}
+.app{max-width:420px;margin:0 auto;padding-bottom:60px}
+
+.hdr{padding:52px 20px 18px}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.hdr-lbl,.hdr-date{font-size:11px;letter-spacing:.15em;color:rgba(240,237,230,.38);font-family:'Courier New',Consolas,monospace}
+.hdr-title{font-size:26px;font-weight:700;line-height:1.25;font-family:Georgia,'Batang','바탕','Times New Roman',serif}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 20px 18px}
+.stat{background:#1a1a1a;border-radius:12px;padding:14px 8px;text-align:center}
+.stat-n{font-size:20px;font-weight:700;font-family:'Courier New',Consolas,monospace;line-height:1;margin-bottom:5px}
+.stat-n.grn{color:#a8d5a2}
+.stat-lbl{font-size:10px;color:rgba(240,237,230,.38);white-space:nowrap}
+
+.sec{padding:0 20px 14px}
+.sec-lbl{font-size:12px;letter-spacing:.12em;color:rgba(240,237,230,.4);font-family:'Courier New',Consolas,monospace;margin-bottom:10px}
+.sec-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sec-row .sec-lbl{margin-bottom:0}
+
+.notif{margin:0 20px 14px;background:rgba(201,185,154,.07);border:.5px solid rgba(201,185,154,.2);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.notif p{font-size:12px;color:rgba(240,237,230,.5);line-height:1.5;flex:1}
+.notif-btn{flex-shrink:0;background:#c9b99a;border:none;border-radius:8px;color:#0f0f0f;font-size:12px;font-weight:700;padding:7px 12px;cursor:pointer;font-family:inherit}
+
+.organ-card{background:#1a1a1a;border-radius:16px;padding:16px}
+.organ-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
+.organ-item{display:flex;flex-direction:column;align-items:center;gap:6px}
+.organ-lbl{font-size:10px;font-family:'Courier New',Consolas,monospace;letter-spacing:.1em;color:rgba(240,237,230,.35)}
+.organ-wrap{width:90px;height:90px;position:relative}
+.organ-wrap svg{width:90px;height:90px;display:block}
+.organ-status{font-size:11px;font-weight:500;text-align:center}
+.os5{color:#a8d5a2}.os4{color:#c8d5a2}.os3{color:#e8c87a}.os2{color:#e09060}.os1{color:#e05555}.os0{color:rgba(240,237,230,.3)}
+.organ-ratio{text-align:center;font-size:10px;color:rgba(240,237,230,.25);font-family:'Courier New',Consolas,monospace}
+
+@keyframes pw{0%,100%{opacity:1}50%{opacity:.4}}
+.pulsing{animation:pw 1.8s ease-in-out infinite}
+
+.pv-toggle{font-size:10px;background:transparent;border:.5px solid rgba(240,237,230,.15);border-radius:6px;color:rgba(240,237,230,.4);padding:3px 8px;cursor:pointer;font-family:'Courier New',Consolas,monospace}
+.pv-box{background:#141414;border-radius:12px;padding:14px;margin-bottom:12px}
+.pv-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.pv-hint{font-size:11px;font-family:'Courier New',Consolas,monospace;color:rgba(240,237,230,.35)}
+.pv-val{font-size:12px;font-weight:500}
+.pv-slider{width:100%;margin-bottom:14px;display:block;accent-color:#c9b99a}
+.pv-organs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pv-organ{display:flex;flex-direction:column;align-items:center;gap:5px}
+.pv-wrap{width:80px;height:80px;position:relative}
+.pv-wrap svg{width:80px;height:80px;display:block}
+.pv-name{font-size:9px;font-family:'Courier New',Consolas,monospace;color:rgba(240,237,230,.3);letter-spacing:.1em}
+.pv-stat{font-size:11px;font-weight:500;text-align:center}
+.pv-btns{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:12px}
+.pv-btn{font-size:9px;padding:5px 2px;border-radius:6px;border:.5px solid rgba(255,255,255,.08);background:transparent;color:rgba(240,237,230,.4);cursor:pointer;font-family:'Courier New',Consolas,monospace;text-align:center}
+.pv-btn.on{background:rgba(201,185,154,.12);color:#c9b99a;border-color:rgba(201,185,154,.4)}
+
+.today-card{background:#1a1a1a;border-radius:16px;padding:18px}
+.choice-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.cbtn{padding:13px 8px;border-radius:10px;border:.5px solid rgba(255,255,255,.08);background:transparent;color:rgba(240,237,230,.4);font-size:13px;font-family:inherit;cursor:pointer;transition:all .15s;width:100%}
+.cbtn.sober{background:rgba(168,213,162,.1);border-color:#a8d5a2;color:#a8d5a2;font-weight:500}
+.cbtn.drink{background:rgba(232,200,122,.1);border-color:#e8c87a;color:#e8c87a;font-weight:500}
+.inp{margin-bottom:10px;display:none}
+.inp.show{display:block}
+.inp-lbl{font-size:11px;color:rgba(240,237,230,.35);display:block;margin-bottom:5px}
+.field{width:100%;background:#222;border:.5px solid rgba(255,255,255,.08);border-radius:8px;padding:10px 12px;color:#f0ede6;font-size:13px;font-family:inherit;outline:none}
+.field:focus{border-color:rgba(240,237,230,.2)}
+textarea.field{resize:none;line-height:1.5}
+.save-btn{width:100%;padding:13px;background:#c9b99a;border:none;border-radius:10px;color:#0f0f0f;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:4px;transition:opacity .15s,transform .1s}
+.save-btn:active{opacity:.75;transform:scale(.98)}
+.toast{margin-top:10px;padding:10px 12px;background:#222;border-radius:8px;font-size:12px;color:rgba(240,237,230,.5);line-height:1.5;display:none;border-left:2px solid #c9b99a}
+
+.cal-box{background:#1a1a1a;border-radius:16px;padding:16px}
+.cal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.cal-title{font-size:13px;font-weight:500}
+.cal-nav{display:flex;gap:6px}
+.cal-nav button{background:transparent;border:.5px solid rgba(255,255,255,.08);border-radius:6px;color:rgba(240,237,230,.4);font-size:14px;cursor:pointer;width:28px;height:28px;line-height:1;font-family:inherit}
+.wdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:4px}
+.wday{text-align:center;font-size:9px;color:rgba(240,237,230,.2);font-family:'Courier New',Consolas,monospace;padding:3px 0}
+.dgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.dcell{position:relative;width:100%;padding-bottom:88%;border-radius:5px;overflow:hidden}
+.dinner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.dnum{font-size:10px;font-family:'Courier New',Consolas,monospace;color:rgba(240,237,230,.35);line-height:1}
+.dnum.today{color:#fff;font-size:12px;font-weight:700}
+.dcell.click{cursor:pointer}
+.dcell.click:active{opacity:.6}
+.stamp{font-size:7px;font-weight:700;padding:1px 3px;border-radius:2px;line-height:1.3;white-space:nowrap}
+.stamp.sober{background:rgba(168,213,162,.15);color:#a8d5a2;border:.5px solid #a8d5a2}
+.stamp.drink{background:rgba(224,85,85,.12);color:#e05555;border:.5px solid #e05555}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;z-index:100}
+.modal-box{background:#1a1a1a;border-radius:20px 20px 0 0;padding:20px 20px 44px;width:100%;max-width:420px}
+.modal-handle{width:32px;height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin:0 auto 18px}
+.mdate{font-size:11px;color:rgba(240,237,230,.4);font-family:'Courier New',Consolas,monospace;margin-bottom:6px}
+.mstatus{font-size:18px;font-weight:700;margin-bottom:14px}
+.mstatus.sober{color:#a8d5a2}
+.mstatus.drink{color:#e05555}
+.mrow{display:flex;gap:10px;margin-bottom:8px}
+.mkey{font-size:11px;color:rgba(240,237,230,.25);width:44px;flex-shrink:0;padding-top:1px}
+.mval{font-size:13px;color:rgba(240,237,230,.55);line-height:1.5}
+.mclose{margin-top:18px;width:100%;padding:12px;background:#222;border:none;border-radius:10px;color:rgba(240,237,230,.5);font-size:14px;font-family:inherit;cursor:pointer}
+
+.alert-card{background:#1a1a1a;border:.5px solid rgba(224,85,85,.25);border-left:2.5px solid #e05555;border-radius:14px;padding:16px;position:relative}
+.alert-tag{display:inline-block;font-size:9px;font-family:'Courier New',Consolas,monospace;font-weight:700;color:#e05555;background:rgba(224,85,85,.1);border:.5px solid rgba(224,85,85,.3);border-radius:3px;padding:2px 7px;letter-spacing:.1em;margin-bottom:10px}
+.alert-body{font-size:13px;color:rgba(240,237,230,.6);line-height:1.8}
+.alert-refresh{position:absolute;top:14px;right:14px;background:transparent;border:none;color:rgba(240,237,230,.25);font-size:16px;cursor:pointer;padding:4px 6px;line-height:1;font-family:inherit}
+
+.log-list{display:flex;flex-direction:column;gap:7px}
+.log-item{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:#1a1a1a;border-radius:12px}
+.log-badge{font-size:9px;padding:3px 7px;border-radius:20px;white-space:nowrap;flex-shrink:0;font-family:'Courier New',Consolas,monospace;font-weight:700}
+.log-badge.sober{background:rgba(168,213,162,.1);color:#a8d5a2}
+.log-badge.drink{background:rgba(224,85,85,.1);color:#e05555}
+.log-info{flex:1;min-width:0}
+.log-date{font-size:10px;color:rgba(240,237,230,.25);font-family:'Courier New',Consolas,monospace;margin-bottom:2px}
+.log-memo{font-size:12px;color:rgba(240,237,230,.45);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{text-align:center;padding:28px 0;font-size:12px;color:rgba(240,237,230,.2)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="hdr">
+  <div class="hdr-top">
+    <span class="hdr-lbl">금주 도우미</span>
+    <span class="hdr-date" id="hdr-date"></span>
+  </div>
+  <div class="hdr-title">더 나은 삶을 위한 금주</div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-n grn" id="s-streak">0</div><div class="stat-lbl">연속 금주일</div></div>
+  <div class="stat"><div class="stat-n" id="s-month">0</div><div class="stat-lbl">이번달 금주일</div></div>
+  <div class="stat"><div class="stat-n" id="s-best">0</div><div class="stat-lbl">최장 스트릭</div></div>
+</div>
+
+<div class="notif" id="notif-banner" style="display:none">
+  <p>매일 오후 6시, 밤 10시 알림을 허용해주세요.</p>
+  <button class="notif-btn" onclick="reqNotif()">허용</button>
+</div>
+
+<div class="sec">
+  <div class="sec-row">
+    <span class="sec-lbl">이번달 장기 건강도</span>
+    <button class="pv-toggle" id="pv-toggle" onclick="togglePreview()">미리보기</button>
+  </div>
+  <div id="pv-wrap" style="display:none">
+    <div class="pv-box">
+      <div class="pv-top">
+        <span class="pv-hint">LEVEL PREVIEW</span>
+        <span class="pv-val" id="pv-val" style="color:#a8d5a2">레벨 5 · 매우 건강</span>
+      </div>
+      <input type="range" class="pv-slider" id="pv-slider" min="0" max="5" value="5" step="1" oninput="updatePV(+this.value)">
+      <div class="pv-organs">
+        <div class="pv-organ">
+          <div class="pv-name">BRAIN</div>
+          <div class="pv-wrap" id="pv-brain"></div>
+          <div class="pv-stat" id="pv-btxt"></div>
+        </div>
+        <div class="pv-organ">
+          <div class="pv-name">LIVER</div>
+          <div class="pv-wrap" id="pv-liver"></div>
+          <div class="pv-stat" id="pv-ltxt"></div>
+        </div>
+      </div>
+      <div class="pv-btns" id="pv-btns"></div>
+    </div>
+  </div>
+  <div class="organ-card">
+    <div class="organ-grid">
+      <div class="organ-item">
+        <div class="organ-lbl">BRAIN</div>
+        <div class="organ-wrap" id="brain-svg"></div>
+        <div class="organ-status os0" id="brain-st">기록 없음</div>
+      </div>
+      <div class="organ-item">
+        <div class="organ-lbl">LIVER</div>
+        <div class="organ-wrap" id="liver-svg"></div>
+        <div class="organ-status os0" id="liver-st">기록 없음</div>
+      </div>
+    </div>
+    <div class="organ-ratio" id="organ-ratio"></div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-lbl">오늘 기록</div>
+  <div class="today-card">
+    <div class="choice-row">
+      <button class="cbtn" id="btn-sober" onclick="pick('sober')">✓ 금주했어요</button>
+      <button class="cbtn" id="btn-drink" onclick="pick('drink')">○ 마셨어요</button>
+    </div>
+    <div class="inp" id="amount-inp">
+      <label class="inp-lbl">얼마나 마셨나요?</label>
+      <input class="field" id="amount" type="text" placeholder="소주 1병, 맥주 1캔...">
+    </div>
+    <div class="inp" id="memo-inp">
+      <label class="inp-lbl">오늘 한 마디 (선택)</label>
+      <textarea class="field" id="memo" rows="2" placeholder="허전했음, 잘 버텼음..."></textarea>
+    </div>
+    <button class="save-btn" onclick="saveToday()">기록 저장</button>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-lbl">이번 달</div>
+  <div class="cal-box">
+    <div class="cal-hdr">
+      <span class="cal-title" id="cal-title"></span>
+      <div class="cal-nav">
+        <button onclick="prevM()">&#8249;</button>
+        <button onclick="nextM()">&#8250;</button>
+      </div>
+    </div>
+    <div class="wdays">
+      <div class="wday">일</div><div class="wday">월</div><div class="wday">화</div>
+      <div class="wday">수</div><div class="wday">목</div><div class="wday">금</div><div class="wday">토</div>
+    </div>
+    <div class="dgrid" id="dgrid"></div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-lbl">최근 기록</div>
+  <div class="log-list" id="log-list"></div>
+</div>
+
+<div class="sec">
+  <div class="sec-lbl">오늘의 경각심</div>
+  <div class="alert-card">
+    <button class="alert-refresh" onclick="nextAlert()">&#8635;</button>
+    <div class="alert-tag">SCIENCE</div>
+    <div class="alert-body" id="alert-body"></div>
+  </div>
+</div>
+
+</div>
+
+<div class="modal-bg" id="modal" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="mdate" id="m-date"></div>
+    <div class="mstatus" id="m-status"></div>
+    <div class="mrow" id="m-amt-row" style="display:none"><div class="mkey">음주량</div><div class="mval" id="m-amt"></div></div>
+    <div class="mrow" id="m-memo-row" style="display:none"><div class="mkey">메모</div><div class="mval" id="m-memo"></div></div>
+    <button class="mclose" onclick="closeModal()">닫기</button>
+  </div>
+</div>
+
+<script>
+// ── 저장소 (localStorage 실패 시 메모리 폴백) ──
+var _mem = {};
+var _store = {
+  get: function(k){ try{ return localStorage.getItem(k); }catch(e){ return _mem[k]||null; } },
+  set: function(k,v){ try{ localStorage.setItem(k,v); }catch(e){ _mem[k]=v; } }
+};
+
+var KEY = 'sobriety-v1';
+var D = {logs:{}, best:0};
+var sel = null;
+var calY, calM;
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+
+function loadD(){
+  try{ var s=_store.get(KEY); if(s) D=JSON.parse(s); }catch(e){}
+}
+function saveD(){
+  try{ _store.set(KEY, JSON.stringify(D)); }catch(e){}
+}
+
+// ── 스트릭 ─────────────────────────────────────
+function calcStreak(logs){
+  var today = todayStr();
+  if(logs[today] && logs[today].status==='drink') return 0;
+  var n=0, d=new Date();
+  if(!logs[today]) d.setDate(d.getDate()-1);
+  for(var i=0;i<365;i++){
+    var s=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    if(logs[s] && logs[s].status==='sober'){ n++; d.setDate(d.getDate()-1); } else break;
+  }
+  return n;
+}
+
+// ── 경각심 35개 ─────────────────────────────────
+var ALERTS=[
+"알코올은 뇌의 해마(hippocampus)를 직접 손상시킵니다. 매일 음주 시 해마 부피가 연간 최대 1.6% 줄어들며, 이는 알츠하이머 초기 위축 속도와 유사합니다. 해마는 단기 기억을 장기 기억으로 전환하는 핵심 구조물입니다.",
+"전두엽(prefrontal cortex)은 판단·계획·충동 억제를 담당합니다. 만성 음주자의 전두엽 회백질 부피는 비음주자 대비 평균 11% 감소한다는 MRI 연구가 있습니다. 이 영역이 위축되면 충동 조절 능력이 저하되는 악순환이 생깁니다.",
+"알코올은 BDNF(뇌유래신경영양인자) 분비를 억제합니다. BDNF는 뇌 신경세포의 생존·성장·시냅스 강화를 조절하는 단백질입니다. BDNF가 줄면 새로운 학습과 기억 형성이 저해되고 우울감이 높아집니다. 금주 후 수주 내 회복이 시작됩니다.",
+"알코올은 수면의 렘(REM) 단계를 억제합니다. 렘수면은 감정 처리·기억 통합·창의적 사고의 기반입니다. 음주 후 잠든 날 수면 효율은 정상 대비 약 24% 낮고, 렘 억제가 반복되면 정서 조절 능력이 만성적으로 저하됩니다.",
+"알코올은 신경전달물질 GABA를 과활성화하고 글루타메이트를 억제합니다. 이 불균형이 반복되면 뇌가 술 없이는 평온 상태를 유지 못하는 의존 회로가 형성됩니다. 이것이 금주 초기 불안감과 불면이 생기는 신경화학적 이유입니다.",
+"음주 후 코르티솔(스트레스 호르몬)이 상승합니다. 술이 스트레스를 해소한다는 느낌은 일시적 억제 효과이며, 이후 반동으로 불안·긴장이 더 높아집니다. 이를 반동 불안(rebound anxiety)이라 합니다. 장기적으로 스트레스 역치가 낮아집니다.",
+"뇌의 도파민 보상 회로는 알코올에 반복 자극되면 자연 보상(음식·성취·운동)에 둔감해집니다. 이는 쾌락을 느끼는 기준선이 올라가는 것으로, 금주 초기 무료함과 무기력감의 신경과학적 원인입니다. 회복에는 평균 3~6개월이 걸립니다.",
+"만성 음주는 뇌의 백질(white matter)을 손상시킵니다. 백질은 뇌 영역 간 신호를 전달하는 신경 다발입니다. DTI 연구에 따르면 음주자의 백질 완결성이 뚜렷하게 저하되며, 이는 처리 속도·반응 속도 저하로 나타납니다.",
+"알코올은 뇌 신경세포 사이 시냅스 가소성을 저해합니다. 시냅스 가소성은 연습할수록 강해지는 뇌의 학습 원리입니다. 이것이 손상되면 새로운 기술 습득, 외국어 학습, 운동 기술 발전이 모두 둔화됩니다.",
+"알코올은 텔로미어를 단축시킵니다. 텔로미어는 염색체 끝의 보호 구조물로 세포 노화의 생물학적 시계 역할을 합니다. 중등도 이상 음주자의 텔로미어는 비음주자보다 유의미하게 짧으며, 이는 세포 수준에서의 조기 노화를 의미합니다.",
+"알코올은 피부 콜라겐 합성을 방해하고 혈관을 만성 확장시킵니다. 만성 음주자는 동년배 비음주자보다 피부 탄력 저하·주름·모세혈관 확장이 빠르게 진행됩니다. 알코올은 피부 노화를 실질적으로 가속하는 검증된 인자입니다.",
+"알코올은 성장호르몬(GH) 분비를 억제합니다. 성장호르몬은 성인에서도 근육 유지·지방 분해·세포 복구·피부 재생에 필수적입니다. GH 분비는 깊은 수면 중에 집중되는데, 음주로 수면 구조가 파괴되면 이 분비 자체가 감소합니다.",
+"알코올 대사 산물인 아세트알데히드는 DNA에 직접 결합해 돌연변이를 유발합니다. 이 메커니즘은 구강암·식도암·간암 발생의 핵심 경로입니다. WHO 산하 IARC는 아세트알데히드를 1군 발암물질로 독립 분류했습니다.",
+"알코올은 미토콘드리아 기능을 저해합니다. 미토콘드리아는 세포 에너지(ATP) 생산 공장으로, 뇌·심장·근육처럼 에너지 소비가 많은 기관에 특히 중요합니다. 미토콘드리아 손상은 만성 피로·인지 저하·근력 감소로 직결됩니다.",
+"알코올은 비타민 B1(티아민) 흡수를 차단합니다. 티아민 결핍이 심화되면 베르니케-코르사코프 증후군이 발생하는데, 이는 회복 불가능한 기억 장애와 보행 이상을 남기는 심각한 뇌 손상입니다. 알코올성 치매의 주요 경로 중 하나입니다.",
+"알코올은 수면 중 기도 근육을 이완시켜 수면무호흡증을 악화시킵니다. 수면 중 산소 공급이 반복 차단되면 뇌 해마와 전두엽이 저산소 손상을 입습니다. 이 손상은 조용히, 매일 밤 축적됩니다.",
+"알코올은 장 점막을 손상시켜 장 누수(leaky gut)를 유발합니다. 세균 내독소가 혈류에 들어와 뇌-장 축을 통해 신경염증을 일으킵니다. 최근 연구들은 이 경로가 우울증·불안장애 악화와 연관된다는 증거를 제시합니다.",
+"알코올은 장내 미생물 생태계(microbiome)를 교란합니다. 유익균이 줄고 유해균이 늘면 면역 조절·세로토닌 생성·염증 억제 기능이 저하됩니다. 장내 미생물의 70%는 세로토닌 합성에 관여하는데, 이 교란이 기분 장애로 이어집니다.",
+"알코올은 세로토닌 수용체 민감도를 낮춥니다. 단기적으로 기분이 좋아지는 것처럼 느껴지지만, 반복 음주는 기저 우울감의 역치를 높입니다. 연구들에 따르면 음주자의 우울증 발생률은 비음주자 대비 약 2배이며, 인과관계가 양방향입니다.",
+"알코올은 테스토스테론 분비를 억제하고 에스트로겐 대사를 교란합니다. 남성에서는 근육량 감소·피로 증가·성욕 저하로 나타나고, 이는 대사 건강과 노화 속도에 직접 영향을 미칩니다. 호르몬 교란은 음주 직후부터 시작됩니다.",
+"알코올은 골밀도를 감소시킵니다. 칼슘 흡수 방해와 조골세포 기능 저하로 만성 음주자는 동년배 비음주자 대비 골절 위험이 약 1.7배 높습니다. 특히 고관절 골절은 노년기 사망률과 직결되는 중대한 결과입니다.",
+"알코올은 췌장 효소가 췌장 자체를 소화하는 급성 췌장염을 유발할 수 있습니다. 만성 췌장염은 인슐린 분비 능력을 영구적으로 저하시켜 당뇨병으로 이어집니다. 췌장은 재생 능력이 매우 제한적인 장기입니다.",
+"알코올은 심장 근육에 직접 독성을 발휘합니다. 만성 음주는 알코올성 심근병증을 유발해 심근 수축력이 감소합니다. 음주자의 심방세동 발생률은 비음주자 대비 1.4배 높으며, 심방세동은 뇌졸중의 주요 원인입니다.",
+"알코올은 면역계의 자연살해세포(NK cell)와 T세포 기능을 억제합니다. 만성 음주자는 폐렴·결핵 같은 감염성 질환에 걸릴 위험이 유의미하게 높습니다. 동시에 면역 조절 장애로 자가면역 반응도 증가할 수 있습니다.",
+"알코올은 혈뇌장벽(blood-brain barrier)을 약화시킵니다. 혈뇌장벽은 독소·병원균이 뇌로 침입하지 못하도록 보호하는 구조물입니다. 이것이 손상되면 신경염증이 증가하고, 파킨슨병·알츠하이머 같은 신경퇴행성 질환의 위험이 높아집니다.",
+"만성 음주는 뇌의 소뇌(cerebellum)를 손상시킵니다. 소뇌는 균형·정밀 운동·타이밍 조절을 담당합니다. 소뇌 위축은 걸음걸이 불안정·손 떨림·반응 속도 저하로 나타나며, 음주를 멈추지 않으면 점진적으로 악화됩니다.",
+"알코올은 간에서 포도당 생성을 방해해 혈당을 불안정하게 만듭니다. 저혈당 상태는 뇌에 에너지 공급 부족을 일으켜 집중력 저하·기억력 감퇴·기분 변동으로 이어집니다. 이 과정이 반복되면 인슐린 저항성이 증가합니다.",
+"알코올은 산화 스트레스를 유발해 활성산소(ROS)를 과다 생성합니다. 활성산소는 세포막·DNA·단백질을 산화 손상시키며, 이것이 노화의 핵심 메커니즘 중 하나입니다. 뇌는 산소 소비량이 많아 산화 스트레스에 특히 취약합니다.",
+"음주는 후성유전학적(epigenetic) 변화를 일으킵니다. DNA 메틸화 패턴이 바뀌면 유전자 발현이 달라지고, 이 변화 일부는 다음 세대까지 전달될 수 있다는 연구가 있습니다. 음주의 영향이 단순히 개인에 그치지 않을 수 있음을 시사합니다.",
+"금주 후 72시간 내 간 세포 내 지방 축적이 줄기 시작합니다. 1개월 금주 시 간 염증 수치가 정상 범위로 회복되는 경우가 많습니다. 3개월 금주 후 뇌 회백질 부피가 유의미하게 회복된다는 MRI 연구도 있습니다. 뇌는 회복할 수 있습니다.",
+"알코올은 뇌의 섬엽(insula)을 과활성화합니다. 섬엽은 갈망·충동·혐오 신호를 처리하는 영역입니다. 음주 습관이 깊어질수록 섬엽이 술 관련 단서에 과민 반응하게 되어 마시고 싶다는 충동이 자동으로 발화되는 구조가 굳어집니다.",
+"알코올은 뇌 전체 부피를 줄입니다. 대규모 코호트 연구(UK Biobank, n=25,000+)에 따르면 하루 한 잔 이상의 음주도 뇌 전체 회백질·백질 부피 감소와 연관됩니다. 이 연관성은 음주량에 비례하며, 적당한 음주의 안전성을 반박합니다.",
+"알코올은 뇌의 편도체(amygdala)를 과민하게 만듭니다. 편도체는 공포·분노·위협 반응을 처리합니다. 만성 음주자는 중립적 표정을 위협으로 잘못 인식하는 경향이 높고, 이는 관계 갈등·과민 반응·불안 장애 악화로 이어집니다.",
+"알코올은 뇌 노화를 가속합니다. 2022년 Nature Communications 연구에서 음주는 뇌의 생물학적 나이를 실제 나이보다 더 빠르게 늙히는 것으로 나타났습니다. 하루 한 잔은 약 0.5년, 두 잔은 약 2년의 뇌 노화 가속과 연관됩니다.",
+"알코올은 신장의 수분 재흡수를 방해해 만성 탈수를 유발합니다. 탈수는 혈액 농도를 높여 신장에 부담을 주며, 전해질 불균형은 신경 전도와 심장 박동에 영향을 미칩니다. 이 부담이 장기간 쌓이면 신기능이 서서히 저하됩니다."
+];
+var alertIdx = 0;
+
+function initAlert(){
+  var d=new Date();
+  alertIdx=(d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate())%ALERTS.length;
+  document.getElementById('alert-body').textContent=ALERTS[alertIdx];
+}
+function nextAlert(){
+  alertIdx=(alertIdx+1)%ALERTS.length;
+  document.getElementById('alert-body').textContent=ALERTS[alertIdx];
+}
+
+// ── SVG 렌더링 (고유 ID 카운터로 충돌 방지) ────
+var svgCounter = 0;
+
+var BRAIN_CFG = {
+  5:{c:'#e090b0',s:'#c87090',sh:'#a05070'},
+  4:{c:'#c87898',s:'#a85878',sh:'#884058'},
+  3:{c:'#907080',s:'#705060',sh:'#503040'},
+  2:{c:'#604858',s:'#483040',sh:'#302028'},
+  1:{c:'#383030',s:'#282020',sh:'#181010'},
+  0:{c:'#383838',s:'#2a2a2a',sh:'#1a1a1a'}
+};
+var LIVER_CFG = {
+  5:{base:'#8B2500',mid:'#A83020',lt:'#C04030',sh:'#5A1500',gb:'#4a7a30',gbL:'#6a9a48',nod:false},
+  4:{base:'#7A2800',mid:'#963020',lt:'#B03828',sh:'#4A1400',gb:'#4a7a30',gbL:'#6a9a48',nod:false},
+  3:{base:'#8B5520',mid:'#A87040',lt:'#C08850',sh:'#5A3010',gb:'#4a7a30',gbL:'#6a9a48',nod:true,nc:4},
+  2:{base:'#9A7030',mid:'#B89050',lt:'#D0A860',sh:'#6A4A18',gb:'#3a6a28',gbL:'#5a8a40',nod:true,nc:8},
+  1:{base:'#A08040',mid:'#C0A060',lt:'#D8B870',sh:'#705820',gb:'#2a5a20',gbL:'#4a7a38',nod:true,nc:14},
+  0:{base:'#2a2a2a',mid:'#383838',lt:'#484848',sh:'#181818',gb:'#2a2a2a',gbL:'#383838',nod:false}
+};
+var NPOS=[[28,38,7],[44,32,6],[54,44,7],[36,52,5],[20,46,5],[48,56,6],[32,28,5],[60,36,6],[24,56,4],[42,46,5],[56,52,5],[30,44,4],[46,38,4],[38,60,4]];
+var OM_LABELS=['기록 없음','심각해요 ✗','위험해요 !','주의가 필요해요','양호해요 ✓','매우 건강해요 ✓'];
+var OM_CLS=['os0','os1','os2','os3','os4','os5'];
+
+function makeBrain(lv, pulse){
+  var id='b'+(++svgCounter);
+  var m=BRAIN_CFG[lv]||BRAIN_CFG[0];
+  var c=m.c, s=m.s, sh=m.sh;
+  var wrap=document.createElement('div');
+  if(pulse) wrap.className='pulsing';
+  wrap.innerHTML='<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">'
+    +'<path d="M40 72 C32 72 22 68 16 60 C10 52 9 42 11 34 C8 28 10 20 16 16 C22 12 30 11 36 13 C38 8 42 8 44 13 C50 11 58 12 64 16 C70 20 72 28 69 34 C71 42 70 52 64 60 C58 68 48 72 40 72Z" fill="'+sh+'" stroke="'+s+'" stroke-width="1"/>'
+    +'<path d="M40 70 C33 70 24 66 18 59 C13 52 12 43 14 35 C11 29 13 21 18 17 C23 13 30 12 36 14 C37 9 40 9 40 14 L40 70Z" fill="'+c+'" stroke="'+s+'" stroke-width="0.8"/>'
+    +'<path d="M40 70 C47 70 56 66 62 59 C67 52 68 43 66 35 C69 29 67 21 62 17 C57 13 50 12 44 14 C43 9 40 9 40 14 L40 70Z" fill="'+c+'" stroke="'+s+'" stroke-width="0.8"/>'
+    +'<line x1="40" y1="13" x2="40" y2="70" stroke="'+sh+'" stroke-width="1.2"/>'
+    +'<g stroke="'+sh+'" stroke-width="1" fill="none" stroke-linecap="round">'
+    +'<path d="M20 24 C24 20 30 21 32 26 C34 31 30 35 26 36"/>'
+    +'<path d="M26 36 C22 37 19 41 21 46"/>'
+    +'<path d="M32 26 C34 22 37 22 37 26"/>'
+    +'<path d="M18 44 C20 40 25 39 27 43 C29 47 26 51 22 52"/>'
+    +'<path d="M27 43 C30 39 34 40 35 44"/>'
+    +'<path d="M22 52 C24 56 28 58 32 57"/>'
+    +'<path d="M60 24 C56 20 50 21 48 26 C46 31 50 35 54 36"/>'
+    +'<path d="M54 36 C58 37 61 41 59 46"/>'
+    +'<path d="M48 26 C46 22 43 22 43 26"/>'
+    +'<path d="M62 44 C60 40 55 39 53 43 C51 47 54 51 58 52"/>'
+    +'<path d="M53 43 C50 39 46 40 45 44"/>'
+    +'<path d="M58 52 C56 56 52 58 48 57"/>'
+    +'</g>'
+    +'<path d="M37 68 C37 72 43 72 43 68 C43 64 41 62 40 62 C39 62 37 64 37 68Z" fill="'+sh+'" stroke="'+s+'" stroke-width="0.8"/>'
+    +'</svg>';
+  return wrap;
+}
+
+function makeLiver(lv, pulse){
+  var uid='lv'+(++svgCounter);
+  var cf=LIVER_CFG[lv]||LIVER_CFG[0];
+  var nods='';
+  if(cf.nod){
+    var np=NPOS.slice(0,cf.nc);
+    for(var i=0;i<np.length;i++){
+      var cx=np[i][0],cy=np[i][1],r=np[i][2];
+      nods+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+cf.lt+'" stroke="'+cf.mid+'" stroke-width="0.6" opacity="0.85"/>'
+           +'<circle cx="'+(cx-r*0.3)+'" cy="'+(cy-r*0.3)+'" r="'+(r*0.45)+'" fill="'+cf.lt+'" opacity="0.5" stroke="none"/>';
+    }
+  }
+  var wrap=document.createElement('div');
+  if(pulse) wrap.className='pulsing';
+  wrap.innerHTML='<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">'
+    +'<defs>'
+    +'<radialGradient id="'+uid+'a" cx="45%" cy="35%" r="60%"><stop offset="0%" stop-color="'+cf.lt+'"/><stop offset="60%" stop-color="'+cf.base+'"/><stop offset="100%" stop-color="'+cf.sh+'"/></radialGradient>'
+    +'<radialGradient id="'+uid+'b" cx="40%" cy="30%" r="55%"><stop offset="0%" stop-color="'+cf.lt+'"/><stop offset="70%" stop-color="'+cf.mid+'"/><stop offset="100%" stop-color="'+cf.sh+'"/></radialGradient>'
+    +'<radialGradient id="'+uid+'c" cx="50%" cy="25%" r="40%"><stop offset="0%" stop-color="rgba(255,255,255,0.18)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient>'
+    +'</defs>'
+    +'<path d="M40 18 C46 14 56 13 63 18 C70 23 72 33 70 43 C68 53 62 61 54 64 C48 67 42 66 40 63 L40 18Z" fill="url(#'+uid+'a)" stroke="'+cf.sh+'" stroke-width="1.2"/>'
+    +'<path d="M40 18 C35 14 26 15 20 20 C14 25 12 34 14 42 C16 50 22 57 30 60 C36 63 40 62 40 63 L40 18Z" fill="url(#'+uid+'b)" stroke="'+cf.sh+'" stroke-width="1.2"/>'
+    +'<path d="M40 16 C40 16 38 30 39 45 C39.5 55 40 63 40 63" stroke="'+cf.sh+'" stroke-width="1.8" fill="none" opacity="0.6"/>'
+    +'<path d="M36 16 C38 12 42 12 44 16" fill="'+cf.sh+'" stroke="'+cf.sh+'" stroke-width="0.5" opacity="0.8"/>'
+    +'<path d="M40 18 C46 14 56 13 63 18 C70 23 72 33 70 43 C35 14 26 15 20 20 C14 25 12 34 14 42 C26 28 40 18 40 18Z" fill="url(#'+uid+'c)" stroke="none"/>'
+    +nods
+    +'<ellipse cx="30" cy="60" rx="6" ry="4.5" fill="'+cf.gb+'" stroke="'+cf.sh+'" stroke-width="0.8"/>'
+    +'<ellipse cx="29" cy="59" rx="3.5" ry="2.5" fill="'+cf.gbL+'" stroke="none" opacity="0.6"/>'
+    +'<path d="M36 60 C38 58 40 57 40 55" stroke="'+cf.sh+'" stroke-width="0.9" fill="none" opacity="0.7"/>'
+    +'<g stroke="'+cf.sh+'" stroke-width="0.8" fill="none" opacity="'+(lv>=3?'0.55':'0.3')+'" stroke-linecap="round">'
+    +'<path d="M48 22 C52 28 54 36 52 44"/><path d="M32 22 C28 28 26 36 28 44"/>'
+    +'<path d="M40 30 C44 34 46 40 44 48"/><path d="M40 30 C36 34 34 40 36 48"/>'
+    +'</g>'
+    +'</svg>';
+  return wrap;
+}
+
+function setOrganEl(containerId, lv, pulse){
+  var el=document.getElementById(containerId);
+  el.innerHTML='';
+  el.appendChild(lv===undefined? makeBrain(0,false) : containerId.indexOf('brain')>=0 ? makeBrain(lv,pulse) : makeLiver(lv,pulse));
+}
+function setOrganElBrain(id, lv, pulse){ var el=document.getElementById(id); el.innerHTML=''; el.appendChild(makeBrain(lv,pulse)); }
+function setOrganElLiver(id, lv, pulse){ var el=document.getElementById(id); el.innerHTML=''; el.appendChild(makeLiver(lv,pulse)); }
+
+// ── 장기 건강도 ─────────────────────────────────
+function getLevel(){
+  var now=new Date();
+  var ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  var ml=Object.keys(D.logs).filter(function(k){return k.indexOf(ym)===0;});
+  if(!ml.length) return {lv:0,ratio:0,total:0,sober:0};
+  var sober=ml.filter(function(k){return D.logs[k].status==='sober';}).length;
+  var ratio=sober/ml.length;
+  var lv=ratio>=.8?5:ratio>=.6?4:ratio>=.4?3:ratio>=.2?2:1;
+  return {lv:lv,ratio:ratio,total:ml.length,sober:sober};
+}
+
+function renderOrgans(){
+  var g=getLevel();
+  var pulse=(g.lv<=2 && g.lv>0);
+  setOrganElBrain('brain-svg', g.lv, pulse);
+  setOrganElLiver('liver-svg', g.lv, pulse);
+  var bs=document.getElementById('brain-st');
+  bs.textContent=OM_LABELS[g.lv]; bs.className='organ-status '+OM_CLS[g.lv];
+  var ls=document.getElementById('liver-st');
+  ls.textContent=OM_LABELS[g.lv]; ls.className='organ-status '+OM_CLS[g.lv];
+  var rt=document.getElementById('organ-ratio');
+  rt.textContent=g.total>0?Math.round(g.ratio*100)+'% 금주 ('+g.sober+'/'+g.total+'일 기록)':'이번달 기록을 시작해보세요';
+}
+
+// ── 프리뷰 ─────────────────────────────────────
+var PV_COLS=['rgba(240,237,230,.25)','#e05555','#e09060','#e8c87a','#c8d5a2','#a8d5a2'];
+var PV_NAMES=['없음','심각','위험','주의','양호','매우 건강'];
+
+function initPvBtns(){
+  var c=document.getElementById('pv-btns');
+  var html='';
+  for(var i=0;i<6;i++) html+='<button class="pv-btn" id="pb'+i+'" onclick="updatePV('+i+')">'+(i===0?'없음':i+'단계')+'</button>';
+  c.innerHTML=html;
+}
+
+function togglePreview(){
+  var el=document.getElementById('pv-wrap');
+  var btn=document.getElementById('pv-toggle');
+  var open=el.style.display!=='none';
+  el.style.display=open?'none':'block';
+  btn.textContent=open?'미리보기':'닫기';
+  if(!open) updatePV(5);
+}
+
+function updatePV(lv){
+  var pulse=(lv<=2 && lv>0);
+  setOrganElBrain('pv-brain', lv, pulse);
+  setOrganElLiver('pv-liver', lv, pulse);
+  document.getElementById('pv-btxt').textContent=OM_LABELS[lv];
+  document.getElementById('pv-btxt').style.color=PV_COLS[lv];
+  document.getElementById('pv-ltxt').textContent=OM_LABELS[lv];
+  document.getElementById('pv-ltxt').style.color=PV_COLS[lv];
+  document.getElementById('pv-val').textContent='레벨 '+lv+' · '+PV_NAMES[lv];
+  document.getElementById('pv-val').style.color=PV_COLS[lv];
+  document.getElementById('pv-slider').value=lv;
+  for(var i=0;i<6;i++){
+    var b=document.getElementById('pb'+i);
+    if(b) b.className='pv-btn'+(i===lv?' on':'');
+  }
+}
+
+// ── 오늘 기록 ───────────────────────────────────
+function pick(status){
+  sel=status;
+  document.getElementById('btn-sober').className='cbtn'+(status==='sober'?' sober':'');
+  document.getElementById('btn-drink').className='cbtn'+(status==='drink'?' drink':'');
+  document.getElementById('amount-inp').className='inp'+(status==='drink'?' show':'');
+  document.getElementById('memo-inp').className='inp show';
+}
+
+function saveToday(){
+  if(!sel){ showToast('먼저 오늘 상태를 선택해주세요.'); return; }
+  var today=todayStr();
+  var amount=sel==='sober'?'':document.getElementById('amount').value;
+  D.logs[today]={status:sel, amount:amount.trim(), memo:document.getElementById('memo').value.trim()};
+  if(sel==='sober') document.getElementById('amount').value='';
+  var streak=calcStreak(D.logs);
+  if(streak>D.best) D.best=streak;
+  saveD();
+  render();
+  var msgs=['첫 금주일이에요. 잘 버텼어요.','이어가고 있어요.','뇌가 새 패턴을 만들고 있어요.','허전함이 줄어들 거예요.','대단해요. 계속 이어가요.'];
+  if(sel==='sober'){
+    var i=streak<=1?0:streak<4?1:streak<8?2:streak<15?3:4;
+    showToast((streak>0?streak+'일 연속 — ':'')+msgs[i]);
+  } else showToast('기록했어요. 오늘은 그랬지만 내일이 있어요.');
+}
+
+function showToast(msg){
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.style.display='block';
+  clearTimeout(el._t);
+  el._t=setTimeout(function(){el.style.display='none';},4000);
+}
+
+// ── 렌더 ───────────────────────────────────────
+function render(){
+  var now=new Date(), today=todayStr();
+  var streak=calcStreak(D.logs);
+  document.getElementById('hdr-date').textContent=(now.getMonth()+1)+'/'+now.getDate();
+  document.getElementById('s-streak').textContent=streak>0?'🔥 '+streak:String(streak);
+  document.getElementById('s-best').textContent=D.best>0?'🏆 '+D.best:String(D.best);
+  var ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  var sm=Object.keys(D.logs).filter(function(k){return k.indexOf(ym)===0 && D.logs[k].status==='sober';}).length;
+  document.getElementById('s-month').textContent=sm>0?'⭐ '+sm:String(sm);
+  if(D.logs[today]){
+    var log=D.logs[today];
+    pick(log.status);
+    document.getElementById('amount').value=log.amount||'';
+    document.getElementById('memo').value=log.memo||'';
+  } else {
+    sel=null;
+    document.getElementById('btn-sober').className='cbtn';
+    document.getElementById('btn-drink').className='cbtn';
+    document.getElementById('amount-inp').className='inp';
+    document.getElementById('memo-inp').className='inp';
+    document.getElementById('amount').value='';
+    document.getElementById('memo').value='';
+  }
+  renderCal();
+  renderLog();
+  renderOrgans();
+}
+
+// ── 캘린더 ─────────────────────────────────────
+function renderCal(){
+  var now=new Date();
+  if(calY===undefined){ calY=now.getFullYear(); calM=now.getMonth(); }
+  document.getElementById('cal-title').textContent=calY+'년 '+(calM+1)+'월';
+  var today=todayStr();
+  var dim=new Date(calY,calM+1,0).getDate();
+  var first=new Date(calY,calM,1).getDay();
+  var grid=document.getElementById('dgrid');
+  grid.innerHTML='';
+  for(var i=0;i<first;i++){
+    var blank=document.createElement('div'); blank.className='dcell';
+    var bi=document.createElement('div'); bi.className='dinner';
+    blank.appendChild(bi); grid.appendChild(blank);
+  }
+  for(var d=1;d<=dim;d++){
+    var ds=calY+'-'+pad(calM+1)+'-'+pad(d);
+    var log=D.logs[ds];
+    var isT=(ds===today);
+    var cell=document.createElement('div');
+    cell.className='dcell'+(log?' click':'');
+    var inn=document.createElement('div'); inn.className='dinner';
+    var num=document.createElement('div');
+    num.className='dnum'+(isT?' today':'');
+    num.textContent=String(d);
+    inn.appendChild(num);
+    if(log){
+      var st=document.createElement('div');
+      st.className='stamp '+log.status;
+      st.textContent=log.status==='sober'?'금주':'음주';
+      inn.appendChild(st);
+      (function(ds,log){ cell.onclick=function(){openModal(ds,log);}; })(ds,log);
+    }
+    cell.appendChild(inn); grid.appendChild(cell);
+  }
+}
+function prevM(){ calM--; if(calM<0){calM=11;calY--;} renderCal(); }
+function nextM(){ calM++; if(calM>11){calM=0;calY++;} renderCal(); }
+
+// ── 모달 ───────────────────────────────────────
+function openModal(ds,log){
+  var p=ds.split('-');
+  document.getElementById('m-date').textContent=p[0]+'년 '+parseInt(p[1])+'월 '+parseInt(p[2])+'일';
+  var st=document.getElementById('m-status');
+  st.textContent=log.status==='sober'?'✓ 금주한 날':'○ 음주한 날';
+  st.className='mstatus '+log.status;
+  var ar=document.getElementById('m-amt-row');
+  if(log.amount){ document.getElementById('m-amt').textContent=log.amount; ar.style.display='flex'; }
+  else ar.style.display='none';
+  var mr=document.getElementById('m-memo-row');
+  if(log.memo){ document.getElementById('m-memo').textContent=log.memo; mr.style.display='flex'; }
+  else mr.style.display='none';
+  document.getElementById('modal').style.display='flex';
+}
+function closeModal(){ document.getElementById('modal').style.display='none'; }
+
+// ── 최근 기록 ───────────────────────────────────
+function renderLog(){
+  var list=document.getElementById('log-list');
+  var entries=Object.keys(D.logs).sort(function(a,b){return b<a?-1:b>a?1:0;}).slice(0,10);
+  if(!entries.length){ list.innerHTML='<div class="empty">아직 기록이 없어요</div>'; return; }
+  list.innerHTML='';
+  for(var i=0;i<entries.length;i++){
+    var date=entries[i], log=D.logs[date];
+    var item=document.createElement('div'); item.className='log-item';
+    var badge=document.createElement('span');
+    badge.className='log-badge '+log.status;
+    badge.textContent=log.status==='sober'?'금주':'음주';
+    var info=document.createElement('div'); info.className='log-info';
+    var dt=document.createElement('div'); dt.className='log-date';
+    dt.textContent=date.slice(5).replace('-','/');
+    info.appendChild(dt);
+    var parts=[];
+    if(log.amount) parts.push(log.amount);
+    if(log.memo) parts.push(log.memo);
+    if(parts.length){
+      var mm=document.createElement('div'); mm.className='log-memo';
+      mm.textContent=parts.join(' · ');
+      info.appendChild(mm);
+    }
+    item.appendChild(badge); item.appendChild(info);
+    list.appendChild(item);
+  }
+}
+
+// ── 알림 ───────────────────────────────────────
+function reqNotif(){
+  if(!('Notification' in window)){ alert('이 브라우저는 알림을 지원하지 않아요.'); return; }
+  Notification.requestPermission().then(function(perm){
+    if(perm==='granted'){
+      document.getElementById('notif-banner').style.display='none';
+      schedNotifs();
+      alert('알림 설정 완료!\n오후 6시: 경각심 메시지\n밤 10시: 기록 체크');
+    }
+  });
+}
+function schedAt(h,min,cb){
+  var now=new Date(), t=new Date();
+  t.setHours(h,min,0,0);
+  if(t<=now) t.setDate(t.getDate()+1);
+  setTimeout(function(){ cb(); schedAt(h,min,cb); }, t-now);
+}
+function schedNotifs(){
+  if(typeof Notification==='undefined'||Notification.permission!=='granted') return;
+  schedAt(18,0,function(){
+    var idx=Math.floor(Math.random()*ALERTS.length);
+    new Notification('🧠 오늘의 경각심',{body:ALERTS[idx].slice(0,80)+'...'});
+  });
+  schedAt(22,0,function(){
+    if(!D.logs[todayStr()]) new Notification('🍶 금주 체크',{body:'오늘 기록 안 했어요. 30초만요!'});
+  });
+}
+function checkNotif(){
+  if(typeof Notification==='undefined') return;
+  if(Notification.permission==='default') document.getElementById('notif-banner').style.display='flex';
+  else if(Notification.permission==='granted') schedNotifs();
+}
+
+// ── 초기화 ─────────────────────────────────────
+loadD();
+initAlert();
+initPvBtns();
+render();
+checkNotif();
+</script>
+</body>
+</html>
