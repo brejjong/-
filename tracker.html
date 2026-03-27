@@ -41,7 +41,7 @@ html,body{background:#0f0f0f;color:#f0ede6;font-family:-apple-system,BlinkMacSys
 .organ-wrap svg{width:90px;height:90px;display:block}
 .organ-status{font-size:11px;font-weight:500;text-align:center}
 .os5{color:#a8d5a2}.os4{color:#c8d5a2}.os3{color:#e8c87a}.os2{color:#e09060}.os1{color:#e05555}.os0{color:rgba(240,237,230,.3)}
-.organ-ratio{text-align:center;font-size:10px;color:rgba(240,237,230,.25);font-family:'Courier New',Consolas,monospace}
+.organ-ratio{text-align:center;font-size:10px;color:rgba(240,237,230,.25);font-family:'Courier New',Consolas,monospace;line-height:1.6}
 
 @keyframes pw{0%,100%{opacity:1}50%{opacity:.4}}
 .pulsing{animation:pw 1.8s ease-in-out infinite}
@@ -72,6 +72,7 @@ html,body{background:#0f0f0f;color:#f0ede6;font-family:-apple-system,BlinkMacSys
 .inp-lbl{font-size:11px;color:rgba(240,237,230,.35);display:block;margin-bottom:5px}
 .field{width:100%;background:#222;border:.5px solid rgba(255,255,255,.08);border-radius:8px;padding:10px 12px;color:#f0ede6;font-size:13px;font-family:inherit;outline:none}
 .field:focus{border-color:rgba(240,237,230,.2)}
+select.field{appearance:none;-webkit-appearance:none;-moz-appearance:none;background-image:linear-gradient(45deg,transparent 50%,rgba(240,237,230,.5) 50%),linear-gradient(135deg,rgba(240,237,230,.5) 50%,transparent 50%);background-position:calc(100% - 16px) calc(50% - 3px),calc(100% - 10px) calc(50% - 3px);background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:34px}
 textarea.field{resize:none;line-height:1.5}
 .save-btn{width:100%;padding:13px;background:#c9b99a;border:none;border-radius:10px;color:#0f0f0f;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:4px;transition:opacity .15s,transform .1s}
 .save-btn:active{opacity:.75;transform:scale(.98)}
@@ -103,7 +104,7 @@ textarea.field{resize:none;line-height:1.5}
 .mstatus.sober{color:#a8d5a2}
 .mstatus.drink{color:#e05555}
 .mrow{display:flex;gap:10px;margin-bottom:8px}
-.mkey{font-size:11px;color:rgba(240,237,230,.25);width:44px;flex-shrink:0;padding-top:1px}
+.mkey{font-size:11px;color:rgba(240,237,230,.25);width:62px;flex-shrink:0;padding-top:1px}
 .mval{font-size:13px;color:rgba(240,237,230,.55);line-height:1.5}
 .mclose{margin-top:18px;width:100%;padding:12px;background:#222;border:none;border-radius:10px;color:rgba(240,237,230,.5);font-size:14px;font-family:inherit;cursor:pointer}
 
@@ -121,6 +122,9 @@ textarea.field{resize:none;line-height:1.5}
 .log-date{font-size:10px;color:rgba(240,237,230,.25);font-family:'Courier New',Consolas,monospace;margin-bottom:2px}
 .log-memo{font-size:12px;color:rgba(240,237,230,.45);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty{text-align:center;padding:28px 0;font-size:12px;color:rgba(240,237,230,.2)}
+
+.drink-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.helper-note{margin-top:6px;font-size:11px;color:rgba(240,237,230,.28);line-height:1.5}
 </style>
 </head>
 <body>
@@ -196,14 +200,51 @@ textarea.field{resize:none;line-height:1.5}
       <button class="cbtn" id="btn-sober" onclick="pick('sober')">✓ 금주했어요</button>
       <button class="cbtn" id="btn-drink" onclick="pick('drink')">○ 마셨어요</button>
     </div>
+
     <div class="inp" id="amount-inp">
       <label class="inp-lbl">얼마나 마셨나요?</label>
-      <input class="field" id="amount" type="text" placeholder="소주 1병, 맥주 1캔...">
+
+      <div class="drink-grid">
+        <select class="field" id="drink-type" onchange="refreshUnitOptions(); updateEstimateBox();">
+          <option value="">술 종류 선택</option>
+          <option value="soju">소주</option>
+          <option value="beer">맥주</option>
+          <option value="wine">와인</option>
+          <option value="makgeolli">막걸리</option>
+          <option value="whisky">위스키/증류주</option>
+          <option value="cocktail">칵테일/하이볼</option>
+          <option value="other">기타</option>
+        </select>
+
+        <select class="field" id="drink-unit" onchange="updateEstimateBox()">
+          <option value="">단위 선택</option>
+        </select>
+      </div>
+
+      <div class="drink-grid">
+        <select class="field" id="drink-count" onchange="updateEstimateBox()">
+          <option value="">수량 선택</option>
+          <option value="0.5">0.5</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+
+        <div class="field" id="drink-estimate" style="display:flex;align-items:center;color:rgba(240,237,230,.55)">
+          추정 알코올량
+        </div>
+      </div>
+
+      <div class="helper-note">술 종류별 평균 도수와 단위별 평균 용량으로 계산돼요.</div>
     </div>
+
     <div class="inp" id="memo-inp">
       <label class="inp-lbl">오늘 한 마디 (선택)</label>
       <textarea class="field" id="memo" rows="2" placeholder="허전했음, 잘 버텼음..."></textarea>
     </div>
+
     <button class="save-btn" onclick="saveToday()">기록 저장</button>
     <div class="toast" id="toast"></div>
   </div>
@@ -249,13 +290,14 @@ textarea.field{resize:none;line-height:1.5}
     <div class="mdate" id="m-date"></div>
     <div class="mstatus" id="m-status"></div>
     <div class="mrow" id="m-amt-row" style="display:none"><div class="mkey">음주량</div><div class="mval" id="m-amt"></div></div>
+    <div class="mrow" id="m-alc-row" style="display:none"><div class="mkey">순수알코올</div><div class="mval" id="m-alc"></div></div>
     <div class="mrow" id="m-memo-row" style="display:none"><div class="mkey">메모</div><div class="mval" id="m-memo"></div></div>
     <button class="mclose" onclick="closeModal()">닫기</button>
   </div>
 </div>
 
 <script>
-// ── 저장소 (localStorage 실패 시 메모리 폴백) ──
+// ── 저장소 ─────────────────────────────────────
 var _mem = {};
 var _store = {
   get: function(k){ try{ return localStorage.getItem(k); }catch(e){ return _mem[k]||null; } },
@@ -272,12 +314,23 @@ function todayStr(){
   var d = new Date();
   return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 }
-
 function loadD(){
-  try{ var s=_store.get(KEY); if(s) D=JSON.parse(s); }catch(e){}
+  try{
+    var raw = _store.get(KEY);
+    if(!raw) return;
+    var parsed = JSON.parse(raw);
+    D = {
+      logs: parsed.logs || {},
+      best: Number(parsed.best) || 0
+    };
+  }catch(e){
+    D = {logs:{}, best:0};
+  }
 }
 function saveD(){
-  try{ _store.set(KEY, JSON.stringify(D)); }catch(e){}
+  try{
+    _store.set(KEY, JSON.stringify(D));
+  }catch(e){}
 }
 
 // ── 스트릭 ─────────────────────────────────────
@@ -288,64 +341,297 @@ function calcStreak(logs){
   if(!logs[today]) d.setDate(d.getDate()-1);
   for(var i=0;i<365;i++){
     var s=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-    if(logs[s] && logs[s].status==='sober'){ n++; d.setDate(d.getDate()-1); } else break;
+    if(logs[s] && logs[s].status==='sober'){
+      n++;
+      d.setDate(d.getDate()-1);
+    } else {
+      break;
+    }
   }
   return n;
 }
 
-// ── 경각심 35개 ─────────────────────────────────
-var ALERTS=[
-"알코올은 뇌의 해마(hippocampus)를 직접 손상시킵니다. 매일 음주 시 해마 부피가 연간 최대 1.6% 줄어들며, 이는 알츠하이머 초기 위축 속도와 유사합니다. 해마는 단기 기억을 장기 기억으로 전환하는 핵심 구조물입니다.",
-"전두엽(prefrontal cortex)은 판단·계획·충동 억제를 담당합니다. 만성 음주자의 전두엽 회백질 부피는 비음주자 대비 평균 11% 감소한다는 MRI 연구가 있습니다. 이 영역이 위축되면 충동 조절 능력이 저하되는 악순환이 생깁니다.",
-"알코올은 BDNF(뇌유래신경영양인자) 분비를 억제합니다. BDNF는 뇌 신경세포의 생존·성장·시냅스 강화를 조절하는 단백질입니다. BDNF가 줄면 새로운 학습과 기억 형성이 저해되고 우울감이 높아집니다. 금주 후 수주 내 회복이 시작됩니다.",
-"알코올은 수면의 렘(REM) 단계를 억제합니다. 렘수면은 감정 처리·기억 통합·창의적 사고의 기반입니다. 음주 후 잠든 날 수면 효율은 정상 대비 약 24% 낮고, 렘 억제가 반복되면 정서 조절 능력이 만성적으로 저하됩니다.",
-"알코올은 신경전달물질 GABA를 과활성화하고 글루타메이트를 억제합니다. 이 불균형이 반복되면 뇌가 술 없이는 평온 상태를 유지 못하는 의존 회로가 형성됩니다. 이것이 금주 초기 불안감과 불면이 생기는 신경화학적 이유입니다.",
-"음주 후 코르티솔(스트레스 호르몬)이 상승합니다. 술이 스트레스를 해소한다는 느낌은 일시적 억제 효과이며, 이후 반동으로 불안·긴장이 더 높아집니다. 이를 반동 불안(rebound anxiety)이라 합니다. 장기적으로 스트레스 역치가 낮아집니다.",
-"뇌의 도파민 보상 회로는 알코올에 반복 자극되면 자연 보상(음식·성취·운동)에 둔감해집니다. 이는 쾌락을 느끼는 기준선이 올라가는 것으로, 금주 초기 무료함과 무기력감의 신경과학적 원인입니다. 회복에는 평균 3~6개월이 걸립니다.",
-"만성 음주는 뇌의 백질(white matter)을 손상시킵니다. 백질은 뇌 영역 간 신호를 전달하는 신경 다발입니다. DTI 연구에 따르면 음주자의 백질 완결성이 뚜렷하게 저하되며, 이는 처리 속도·반응 속도 저하로 나타납니다.",
-"알코올은 뇌 신경세포 사이 시냅스 가소성을 저해합니다. 시냅스 가소성은 연습할수록 강해지는 뇌의 학습 원리입니다. 이것이 손상되면 새로운 기술 습득, 외국어 학습, 운동 기술 발전이 모두 둔화됩니다.",
-"알코올은 텔로미어를 단축시킵니다. 텔로미어는 염색체 끝의 보호 구조물로 세포 노화의 생물학적 시계 역할을 합니다. 중등도 이상 음주자의 텔로미어는 비음주자보다 유의미하게 짧으며, 이는 세포 수준에서의 조기 노화를 의미합니다.",
-"알코올은 피부 콜라겐 합성을 방해하고 혈관을 만성 확장시킵니다. 만성 음주자는 동년배 비음주자보다 피부 탄력 저하·주름·모세혈관 확장이 빠르게 진행됩니다. 알코올은 피부 노화를 실질적으로 가속하는 검증된 인자입니다.",
-"알코올은 성장호르몬(GH) 분비를 억제합니다. 성장호르몬은 성인에서도 근육 유지·지방 분해·세포 복구·피부 재생에 필수적입니다. GH 분비는 깊은 수면 중에 집중되는데, 음주로 수면 구조가 파괴되면 이 분비 자체가 감소합니다.",
-"알코올 대사 산물인 아세트알데히드는 DNA에 직접 결합해 돌연변이를 유발합니다. 이 메커니즘은 구강암·식도암·간암 발생의 핵심 경로입니다. WHO 산하 IARC는 아세트알데히드를 1군 발암물질로 독립 분류했습니다.",
-"알코올은 미토콘드리아 기능을 저해합니다. 미토콘드리아는 세포 에너지(ATP) 생산 공장으로, 뇌·심장·근육처럼 에너지 소비가 많은 기관에 특히 중요합니다. 미토콘드리아 손상은 만성 피로·인지 저하·근력 감소로 직결됩니다.",
-"알코올은 비타민 B1(티아민) 흡수를 차단합니다. 티아민 결핍이 심화되면 베르니케-코르사코프 증후군이 발생하는데, 이는 회복 불가능한 기억 장애와 보행 이상을 남기는 심각한 뇌 손상입니다. 알코올성 치매의 주요 경로 중 하나입니다.",
-"알코올은 수면 중 기도 근육을 이완시켜 수면무호흡증을 악화시킵니다. 수면 중 산소 공급이 반복 차단되면 뇌 해마와 전두엽이 저산소 손상을 입습니다. 이 손상은 조용히, 매일 밤 축적됩니다.",
-"알코올은 장 점막을 손상시켜 장 누수(leaky gut)를 유발합니다. 세균 내독소가 혈류에 들어와 뇌-장 축을 통해 신경염증을 일으킵니다. 최근 연구들은 이 경로가 우울증·불안장애 악화와 연관된다는 증거를 제시합니다.",
-"알코올은 장내 미생물 생태계(microbiome)를 교란합니다. 유익균이 줄고 유해균이 늘면 면역 조절·세로토닌 생성·염증 억제 기능이 저하됩니다. 장내 미생물의 70%는 세로토닌 합성에 관여하는데, 이 교란이 기분 장애로 이어집니다.",
-"알코올은 세로토닌 수용체 민감도를 낮춥니다. 단기적으로 기분이 좋아지는 것처럼 느껴지지만, 반복 음주는 기저 우울감의 역치를 높입니다. 연구들에 따르면 음주자의 우울증 발생률은 비음주자 대비 약 2배이며, 인과관계가 양방향입니다.",
-"알코올은 테스토스테론 분비를 억제하고 에스트로겐 대사를 교란합니다. 남성에서는 근육량 감소·피로 증가·성욕 저하로 나타나고, 이는 대사 건강과 노화 속도에 직접 영향을 미칩니다. 호르몬 교란은 음주 직후부터 시작됩니다.",
-"알코올은 골밀도를 감소시킵니다. 칼슘 흡수 방해와 조골세포 기능 저하로 만성 음주자는 동년배 비음주자 대비 골절 위험이 약 1.7배 높습니다. 특히 고관절 골절은 노년기 사망률과 직결되는 중대한 결과입니다.",
-"알코올은 췌장 효소가 췌장 자체를 소화하는 급성 췌장염을 유발할 수 있습니다. 만성 췌장염은 인슐린 분비 능력을 영구적으로 저하시켜 당뇨병으로 이어집니다. 췌장은 재생 능력이 매우 제한적인 장기입니다.",
-"알코올은 심장 근육에 직접 독성을 발휘합니다. 만성 음주는 알코올성 심근병증을 유발해 심근 수축력이 감소합니다. 음주자의 심방세동 발생률은 비음주자 대비 1.4배 높으며, 심방세동은 뇌졸중의 주요 원인입니다.",
-"알코올은 면역계의 자연살해세포(NK cell)와 T세포 기능을 억제합니다. 만성 음주자는 폐렴·결핵 같은 감염성 질환에 걸릴 위험이 유의미하게 높습니다. 동시에 면역 조절 장애로 자가면역 반응도 증가할 수 있습니다.",
-"알코올은 혈뇌장벽(blood-brain barrier)을 약화시킵니다. 혈뇌장벽은 독소·병원균이 뇌로 침입하지 못하도록 보호하는 구조물입니다. 이것이 손상되면 신경염증이 증가하고, 파킨슨병·알츠하이머 같은 신경퇴행성 질환의 위험이 높아집니다.",
-"만성 음주는 뇌의 소뇌(cerebellum)를 손상시킵니다. 소뇌는 균형·정밀 운동·타이밍 조절을 담당합니다. 소뇌 위축은 걸음걸이 불안정·손 떨림·반응 속도 저하로 나타나며, 음주를 멈추지 않으면 점진적으로 악화됩니다.",
-"알코올은 간에서 포도당 생성을 방해해 혈당을 불안정하게 만듭니다. 저혈당 상태는 뇌에 에너지 공급 부족을 일으켜 집중력 저하·기억력 감퇴·기분 변동으로 이어집니다. 이 과정이 반복되면 인슐린 저항성이 증가합니다.",
-"알코올은 산화 스트레스를 유발해 활성산소(ROS)를 과다 생성합니다. 활성산소는 세포막·DNA·단백질을 산화 손상시키며, 이것이 노화의 핵심 메커니즘 중 하나입니다. 뇌는 산소 소비량이 많아 산화 스트레스에 특히 취약합니다.",
-"음주는 후성유전학적(epigenetic) 변화를 일으킵니다. DNA 메틸화 패턴이 바뀌면 유전자 발현이 달라지고, 이 변화 일부는 다음 세대까지 전달될 수 있다는 연구가 있습니다. 음주의 영향이 단순히 개인에 그치지 않을 수 있음을 시사합니다.",
-"금주 후 72시간 내 간 세포 내 지방 축적이 줄기 시작합니다. 1개월 금주 시 간 염증 수치가 정상 범위로 회복되는 경우가 많습니다. 3개월 금주 후 뇌 회백질 부피가 유의미하게 회복된다는 MRI 연구도 있습니다. 뇌는 회복할 수 있습니다.",
-"알코올은 뇌의 섬엽(insula)을 과활성화합니다. 섬엽은 갈망·충동·혐오 신호를 처리하는 영역입니다. 음주 습관이 깊어질수록 섬엽이 술 관련 단서에 과민 반응하게 되어 마시고 싶다는 충동이 자동으로 발화되는 구조가 굳어집니다.",
-"알코올은 뇌 전체 부피를 줄입니다. 대규모 코호트 연구(UK Biobank, n=25,000+)에 따르면 하루 한 잔 이상의 음주도 뇌 전체 회백질·백질 부피 감소와 연관됩니다. 이 연관성은 음주량에 비례하며, 적당한 음주의 안전성을 반박합니다.",
-"알코올은 뇌의 편도체(amygdala)를 과민하게 만듭니다. 편도체는 공포·분노·위협 반응을 처리합니다. 만성 음주자는 중립적 표정을 위협으로 잘못 인식하는 경향이 높고, 이는 관계 갈등·과민 반응·불안 장애 악화로 이어집니다.",
-"알코올은 뇌 노화를 가속합니다. 2022년 Nature Communications 연구에서 음주는 뇌의 생물학적 나이를 실제 나이보다 더 빠르게 늙히는 것으로 나타났습니다. 하루 한 잔은 약 0.5년, 두 잔은 약 2년의 뇌 노화 가속과 연관됩니다.",
-"알코올은 신장의 수분 재흡수를 방해해 만성 탈수를 유발합니다. 탈수는 혈액 농도를 높여 신장에 부담을 주며, 전해질 불균형은 신경 전도와 심장 박동에 영향을 미칩니다. 이 부담이 장기간 쌓이면 신기능이 서서히 저하됩니다."
+// ── 술 종류/도수/단위 ──────────────────────────
+var DRINK_META = {
+  soju: {
+    label: '소주',
+    abv: 0.16,
+    units: {
+      bottle: { label:'병', ml:360 },
+      glass: { label:'잔', ml:50 }
+    }
+  },
+  beer: {
+    label: '맥주',
+    abv: 0.045,
+    units: {
+      can: { label:'캔', ml:355 },
+      glass: { label:'잔', ml:500 },
+      bottle: { label:'병', ml:500 }
+    }
+  },
+  wine: {
+    label: '와인',
+    abv: 0.125,
+    units: {
+      bottle: { label:'병', ml:750 },
+      glass: { label:'잔', ml:150 }
+    }
+  },
+  makgeolli: {
+    label: '막걸리',
+    abv: 0.06,
+    units: {
+      bottle: { label:'병', ml:750 },
+      bowl: { label:'사발', ml:300 },
+      cup: { label:'컵', ml:200 }
+    }
+  },
+  whisky: {
+    label: '위스키/증류주',
+    abv: 0.40,
+    units: {
+      shot: { label:'샷', ml:30 },
+      glass: { label:'잔', ml:45 },
+      bottle: { label:'병', ml:700 }
+    }
+  },
+  cocktail: {
+    label: '칵테일/하이볼',
+    abv: 0.10,
+    units: {
+      glass: { label:'잔', ml:250 },
+      can: { label:'캔', ml:355 }
+    }
+  },
+  other: {
+    label: '기타',
+    abv: 0.12,
+    units: {
+      glass: { label:'잔', ml:200 },
+      bottle: { label:'병', ml:500 },
+      can: { label:'캔', ml:355 }
+    }
+  }
+};
+
+function typeLabel(v){
+  return DRINK_META[v] ? DRINK_META[v].label : '기타';
+}
+
+function refreshUnitOptions(selectedUnit){
+  var type = document.getElementById('drink-type').value;
+  var unitEl = document.getElementById('drink-unit');
+  unitEl.innerHTML = '<option value="">단위 선택</option>';
+
+  if(!type || !DRINK_META[type]){
+    return;
+  }
+
+  var units = DRINK_META[type].units;
+  Object.keys(units).forEach(function(key){
+    var opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = units[key].label;
+    unitEl.appendChild(opt);
+  });
+
+  if(selectedUnit && units[selectedUnit]){
+    unitEl.value = selectedUnit;
+  }
+}
+
+function getDrinkDetailsFromForm(){
+  var type = document.getElementById('drink-type').value;
+  var unit = document.getElementById('drink-unit').value;
+  var count = document.getElementById('drink-count').value;
+
+  if(!type || !unit || !count) return null;
+
+  var countNum = parseFloat(count);
+  var meta = DRINK_META[type];
+  if(!meta || !meta.units[unit]) return null;
+
+  var unitMl = meta.units[unit].ml;
+  var abv = meta.abv;
+  var totalMl = unitMl * countNum;
+  var pureAlcoholMl = totalMl * abv;
+  var pureAlcoholG = pureAlcoholMl * 0.789;
+
+  return {
+    type: type,
+    unit: unit,
+    count: countNum,
+    unitMl: unitMl,
+    abv: abv,
+    totalMl: totalMl,
+    pureAlcoholG: pureAlcoholG
+  };
+}
+
+function buildDrinkDisplay(details){
+  if(!details) return '';
+  var unitLabel = DRINK_META[details.type] && DRINK_META[details.type].units[details.unit]
+    ? DRINK_META[details.type].units[details.unit].label
+    : '';
+  return typeLabel(details.type) + ' ' + details.count + unitLabel;
+}
+
+function updateEstimateBox(){
+  var box = document.getElementById('drink-estimate');
+  var details = getDrinkDetailsFromForm();
+  if(!details){
+    box.textContent = '추정 알코올량';
+    return;
+  }
+  box.textContent = '약 ' + details.pureAlcoholG.toFixed(1) + 'g';
+}
+
+function clearDrinkInputs(){
+  document.getElementById('drink-type').value = '';
+  document.getElementById('drink-unit').innerHTML = '<option value="">단위 선택</option>';
+  document.getElementById('drink-count').value = '';
+  updateEstimateBox();
+}
+
+function fillDrinkInputs(details){
+  clearDrinkInputs();
+  if(!details) return;
+  document.getElementById('drink-type').value = details.type || '';
+  refreshUnitOptions(details.unit || '');
+  document.getElementById('drink-count').value = String(details.count || '');
+  updateEstimateBox();
+}
+
+// ── 음주 패널티 계산 ───────────────────────────
+function scoreByPureAlcoholG(g){
+  if(g <= 0) return 0;
+  if(g <= 10) return 1;
+  if(g <= 20) return 2;
+  if(g <= 40) return 3;
+  if(g <= 60) return 4;
+  return 5;
+}
+
+function getDrinkPenaltyScore(log){
+  if(!log) return 0;
+  if(log.drinkDetails && typeof log.drinkDetails.pureAlcoholG === 'number'){
+    return scoreByPureAlcoholG(log.drinkDetails.pureAlcoholG);
+  }
+  var amount = log.amount || '';
+  var txt = String(amount).toLowerCase().replace(/\s+/g, '');
+  var score = 2;
+  if (/1잔|1캔|반병/.test(txt)) score = 1;
+  if (/2잔|2캔|1병/.test(txt)) score = 2;
+  if (/3잔|4잔|3캔|1\.5병/.test(txt)) score = 3;
+  if (/5잔|6잔|4캔|2병|폭음/.test(txt)) score = 4;
+  if (/7잔|8잔|5캔|3병|만취/.test(txt)) score = 5;
+  return score;
+}
+
+// ── 장기 건강도 계산 ───────────────────────────
+function getLevel(){
+  var now = new Date();
+  var year = now.getFullYear();
+  var month = now.getMonth();
+  var today = now.getDate();
+
+  var sober = 0;
+  var drink = 0;
+  var logged = 0;
+  var missed = 0;
+  var baseScore = 0;
+  var recentScore = 0;
+  var recentDays = 0;
+
+  for (var d = 1; d <= today; d++) {
+    var key = year + '-' + pad(month + 1) + '-' + pad(d);
+    var log = D.logs[key];
+    var dayScore = 0;
+
+    if (!log) {
+      missed++;
+      dayScore = 0;
+    } else {
+      logged++;
+      if (log.status === 'sober') {
+        sober++;
+        dayScore = 1.0;
+      } else if (log.status === 'drink') {
+        drink++;
+        var drinkPenalty = getDrinkPenaltyScore(log);
+        dayScore = Math.max(0.05, 0.7 - (drinkPenalty * 0.13));
+      }
+    }
+
+    baseScore += dayScore;
+
+    if (today - d < 7) {
+      recentScore += dayScore;
+      recentDays++;
+    }
+  }
+
+  var sobrietyRatio = today > 0 ? sober / today : 0;
+  var recordRatio = today > 0 ? logged / today : 0;
+  var monthlyScore = today > 0 ? baseScore / today : 0;
+  var recentRatio = recentDays > 0 ? recentScore / recentDays : 0;
+  var finalScore = (monthlyScore * 0.65) + (recentRatio * 0.35);
+
+  var maxLevel = 5;
+  if (recordRatio < 0.3) maxLevel = 1;
+  else if (recordRatio < 0.5) maxLevel = 2;
+  else if (recordRatio < 0.7) maxLevel = 3;
+  else if (recordRatio < 0.85) maxLevel = 4;
+
+  var lv = 0;
+  if (finalScore >= 0.9) lv = 5;
+  else if (finalScore >= 0.75) lv = 4;
+  else if (finalScore >= 0.55) lv = 3;
+  else if (finalScore >= 0.3) lv = 2;
+  else if (finalScore > 0) lv = 1;
+  else lv = 0;
+
+  lv = Math.min(lv, maxLevel);
+
+  return {
+    lv: lv,
+    total: today,
+    sober: sober,
+    drink: drink,
+    logged: logged,
+    missed: missed,
+    sobrietyRatio: sobrietyRatio,
+    recordRatio: recordRatio,
+    monthlyScore: monthlyScore,
+    recentRatio: recentRatio,
+    finalScore: finalScore
+  };
+}
+
+// ── 경각심 ─────────────────────────────────────
+var ALERTS = [
+"알코올은 뇌의 해마(hippocampus)를 직접 손상시킵니다. 해마는 단기 기억을 장기 기억으로 전환하는 핵심 구조물입니다.",
+"전두엽(prefrontal cortex)은 판단·계획·충동 억제를 담당합니다. 만성 음주는 이 영역의 기능을 저하시킬 수 있습니다.",
+"알코올은 수면의 렘(REM) 단계를 억제합니다. 음주 후 잠들어도 회복감이 떨어지는 이유입니다.",
+"음주 후 코르티솔(스트레스 호르몬)이 상승합니다. 술이 스트레스를 풀어주는 것 같아도 반동 불안이 생길 수 있습니다.",
+"뇌의 도파민 보상 회로는 반복 음주에 둔감해집니다. 금주 초기의 무료함은 이런 변화와 관련이 있습니다.",
+"금주 후 수일 내 수면과 집중력이 달라지는 걸 느끼는 사람이 많습니다. 뇌와 몸은 생각보다 빨리 반응합니다."
 ];
 var alertIdx = 0;
 
 function initAlert(){
-  var d=new Date();
-  alertIdx=(d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate())%ALERTS.length;
-  document.getElementById('alert-body').textContent=ALERTS[alertIdx];
+  var d = new Date();
+  alertIdx = (d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()) % ALERTS.length;
+  document.getElementById('alert-body').textContent = ALERTS[alertIdx];
 }
 function nextAlert(){
-  alertIdx=(alertIdx+1)%ALERTS.length;
-  document.getElementById('alert-body').textContent=ALERTS[alertIdx];
+  alertIdx = (alertIdx + 1) % ALERTS.length;
+  document.getElementById('alert-body').textContent = ALERTS[alertIdx];
 }
 
-// ── SVG 렌더링 (고유 ID 카운터로 충돌 방지) ────
+// ── SVG ────────────────────────────────────────
 var svgCounter = 0;
-
 var BRAIN_CFG = {
   5:{c:'#e090b0',s:'#c87090',sh:'#a05070'},
   4:{c:'#c87898',s:'#a85878',sh:'#884058'},
@@ -355,19 +641,18 @@ var BRAIN_CFG = {
   0:{c:'#383838',s:'#2a2a2a',sh:'#1a1a1a'}
 };
 var LIVER_CFG = {
-  5:{base:'#8B2500',mid:'#A83020',lt:'#C04030',sh:'#5A1500',gb:'#4a7a30',gbL:'#6a9a48',nod:false},
-  4:{base:'#7A2800',mid:'#963020',lt:'#B03828',sh:'#4A1400',gb:'#4a7a30',gbL:'#6a9a48',nod:false},
-  3:{base:'#8B5520',mid:'#A87040',lt:'#C08850',sh:'#5A3010',gb:'#4a7a30',gbL:'#6a9a48',nod:true,nc:4},
-  2:{base:'#9A7030',mid:'#B89050',lt:'#D0A860',sh:'#6A4A18',gb:'#3a6a28',gbL:'#5a8a40',nod:true,nc:8},
-  1:{base:'#A08040',mid:'#C0A060',lt:'#D8B870',sh:'#705820',gb:'#2a5a20',gbL:'#4a7a38',nod:true,nc:14},
-  0:{base:'#2a2a2a',mid:'#383838',lt:'#484848',sh:'#181818',gb:'#2a2a2a',gbL:'#383838',nod:false}
+  5:{base:'#8B2500',mid:'#A83020',lt:'#C04030',sh:'#5A1500',nod:false},
+  4:{base:'#7A2800',mid:'#963020',lt:'#B03828',sh:'#4A1400',nod:false},
+  3:{base:'#8B5520',mid:'#A87040',lt:'#C08850',sh:'#5A3010',nod:true,nc:4},
+  2:{base:'#9A7030',mid:'#B89050',lt:'#D0A860',sh:'#6A4A18',nod:true,nc:8},
+  1:{base:'#A08040',mid:'#C0A060',lt:'#D8B870',sh:'#705820',nod:true,nc:14},
+  0:{base:'#2a2a2a',mid:'#383838',lt:'#484848',sh:'#181818',nod:false}
 };
 var NPOS=[[28,38,7],[44,32,6],[54,44,7],[36,52,5],[20,46,5],[48,56,6],[32,28,5],[60,36,6],[24,56,4],[42,46,5],[56,52,5],[30,44,4],[46,38,4],[38,60,4]];
 var OM_LABELS=['기록 없음','심각해요 ✗','위험해요 !','주의가 필요해요','양호해요 ✓','매우 건강해요 ✓'];
 var OM_CLS=['os0','os1','os2','os3','os4','os5'];
 
 function makeBrain(lv, pulse){
-  var id='b'+(++svgCounter);
   var m=BRAIN_CFG[lv]||BRAIN_CFG[0];
   var c=m.c, s=m.s, sh=m.sh;
   var wrap=document.createElement('div');
@@ -377,21 +662,6 @@ function makeBrain(lv, pulse){
     +'<path d="M40 70 C33 70 24 66 18 59 C13 52 12 43 14 35 C11 29 13 21 18 17 C23 13 30 12 36 14 C37 9 40 9 40 14 L40 70Z" fill="'+c+'" stroke="'+s+'" stroke-width="0.8"/>'
     +'<path d="M40 70 C47 70 56 66 62 59 C67 52 68 43 66 35 C69 29 67 21 62 17 C57 13 50 12 44 14 C43 9 40 9 40 14 L40 70Z" fill="'+c+'" stroke="'+s+'" stroke-width="0.8"/>'
     +'<line x1="40" y1="13" x2="40" y2="70" stroke="'+sh+'" stroke-width="1.2"/>'
-    +'<g stroke="'+sh+'" stroke-width="1" fill="none" stroke-linecap="round">'
-    +'<path d="M20 24 C24 20 30 21 32 26 C34 31 30 35 26 36"/>'
-    +'<path d="M26 36 C22 37 19 41 21 46"/>'
-    +'<path d="M32 26 C34 22 37 22 37 26"/>'
-    +'<path d="M18 44 C20 40 25 39 27 43 C29 47 26 51 22 52"/>'
-    +'<path d="M27 43 C30 39 34 40 35 44"/>'
-    +'<path d="M22 52 C24 56 28 58 32 57"/>'
-    +'<path d="M60 24 C56 20 50 21 48 26 C46 31 50 35 54 36"/>'
-    +'<path d="M54 36 C58 37 61 41 59 46"/>'
-    +'<path d="M48 26 C46 22 43 22 43 26"/>'
-    +'<path d="M62 44 C60 40 55 39 53 43 C51 47 54 51 58 52"/>'
-    +'<path d="M53 43 C50 39 46 40 45 44"/>'
-    +'<path d="M58 52 C56 56 52 58 48 57"/>'
-    +'</g>'
-    +'<path d="M37 68 C37 72 43 72 43 68 C43 64 41 62 40 62 C39 62 37 64 37 68Z" fill="'+sh+'" stroke="'+s+'" stroke-width="0.8"/>'
     +'</svg>';
   return wrap;
 }
@@ -404,8 +674,7 @@ function makeLiver(lv, pulse){
     var np=NPOS.slice(0,cf.nc);
     for(var i=0;i<np.length;i++){
       var cx=np[i][0],cy=np[i][1],r=np[i][2];
-      nods+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+cf.lt+'" stroke="'+cf.mid+'" stroke-width="0.6" opacity="0.85"/>'
-           +'<circle cx="'+(cx-r*0.3)+'" cy="'+(cy-r*0.3)+'" r="'+(r*0.45)+'" fill="'+cf.lt+'" opacity="0.5" stroke="none"/>';
+      nods+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+cf.lt+'" stroke="'+cf.mid+'" stroke-width="0.6" opacity="0.85"/>';
     }
   }
   var wrap=document.createElement('div');
@@ -414,69 +683,64 @@ function makeLiver(lv, pulse){
     +'<defs>'
     +'<radialGradient id="'+uid+'a" cx="45%" cy="35%" r="60%"><stop offset="0%" stop-color="'+cf.lt+'"/><stop offset="60%" stop-color="'+cf.base+'"/><stop offset="100%" stop-color="'+cf.sh+'"/></radialGradient>'
     +'<radialGradient id="'+uid+'b" cx="40%" cy="30%" r="55%"><stop offset="0%" stop-color="'+cf.lt+'"/><stop offset="70%" stop-color="'+cf.mid+'"/><stop offset="100%" stop-color="'+cf.sh+'"/></radialGradient>'
-    +'<radialGradient id="'+uid+'c" cx="50%" cy="25%" r="40%"><stop offset="0%" stop-color="rgba(255,255,255,0.18)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient>'
     +'</defs>'
     +'<path d="M40 18 C46 14 56 13 63 18 C70 23 72 33 70 43 C68 53 62 61 54 64 C48 67 42 66 40 63 L40 18Z" fill="url(#'+uid+'a)" stroke="'+cf.sh+'" stroke-width="1.2"/>'
     +'<path d="M40 18 C35 14 26 15 20 20 C14 25 12 34 14 42 C16 50 22 57 30 60 C36 63 40 62 40 63 L40 18Z" fill="url(#'+uid+'b)" stroke="'+cf.sh+'" stroke-width="1.2"/>'
-    +'<path d="M40 16 C40 16 38 30 39 45 C39.5 55 40 63 40 63" stroke="'+cf.sh+'" stroke-width="1.8" fill="none" opacity="0.6"/>'
-    +'<path d="M36 16 C38 12 42 12 44 16" fill="'+cf.sh+'" stroke="'+cf.sh+'" stroke-width="0.5" opacity="0.8"/>'
-    +'<path d="M40 18 C46 14 56 13 63 18 C70 23 72 33 70 43 C35 14 26 15 20 20 C14 25 12 34 14 42 C26 28 40 18 40 18Z" fill="url(#'+uid+'c)" stroke="none"/>'
     +nods
-    +'<ellipse cx="30" cy="60" rx="6" ry="4.5" fill="'+cf.gb+'" stroke="'+cf.sh+'" stroke-width="0.8"/>'
-    +'<ellipse cx="29" cy="59" rx="3.5" ry="2.5" fill="'+cf.gbL+'" stroke="none" opacity="0.6"/>'
-    +'<path d="M36 60 C38 58 40 57 40 55" stroke="'+cf.sh+'" stroke-width="0.9" fill="none" opacity="0.7"/>'
-    +'<g stroke="'+cf.sh+'" stroke-width="0.8" fill="none" opacity="'+(lv>=3?'0.55':'0.3')+'" stroke-linecap="round">'
-    +'<path d="M48 22 C52 28 54 36 52 44"/><path d="M32 22 C28 28 26 36 28 44"/>'
-    +'<path d="M40 30 C44 34 46 40 44 48"/><path d="M40 30 C36 34 34 40 36 48"/>'
-    +'</g>'
     +'</svg>';
   return wrap;
 }
 
-function setOrganEl(containerId, lv, pulse){
-  var el=document.getElementById(containerId);
+function setOrganElBrain(id, lv, pulse){
+  var el=document.getElementById(id);
   el.innerHTML='';
-  el.appendChild(lv===undefined? makeBrain(0,false) : containerId.indexOf('brain')>=0 ? makeBrain(lv,pulse) : makeLiver(lv,pulse));
+  el.appendChild(makeBrain(lv,pulse));
 }
-function setOrganElBrain(id, lv, pulse){ var el=document.getElementById(id); el.innerHTML=''; el.appendChild(makeBrain(lv,pulse)); }
-function setOrganElLiver(id, lv, pulse){ var el=document.getElementById(id); el.innerHTML=''; el.appendChild(makeLiver(lv,pulse)); }
-
-// ── 장기 건강도 ─────────────────────────────────
-function getLevel(){
-  var now=new Date();
-  var ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
-  var ml=Object.keys(D.logs).filter(function(k){return k.indexOf(ym)===0;});
-  if(!ml.length) return {lv:0,ratio:0,total:0,sober:0};
-  var sober=ml.filter(function(k){return D.logs[k].status==='sober';}).length;
-  var ratio=sober/ml.length;
-  var lv=ratio>=.8?5:ratio>=.6?4:ratio>=.4?3:ratio>=.2?2:1;
-  return {lv:lv,ratio:ratio,total:ml.length,sober:sober};
+function setOrganElLiver(id, lv, pulse){
+  var el=document.getElementById(id);
+  el.innerHTML='';
+  el.appendChild(makeLiver(lv,pulse));
 }
 
+// ── 렌더 ───────────────────────────────────────
 function renderOrgans(){
-  var g=getLevel();
-  var pulse=(g.lv<=2 && g.lv>0);
+  var g = getLevel();
+  var pulse = (g.lv <= 2 && g.lv > 0);
+
   setOrganElBrain('brain-svg', g.lv, pulse);
   setOrganElLiver('liver-svg', g.lv, pulse);
-  var bs=document.getElementById('brain-st');
-  bs.textContent=OM_LABELS[g.lv]; bs.className='organ-status '+OM_CLS[g.lv];
-  var ls=document.getElementById('liver-st');
-  ls.textContent=OM_LABELS[g.lv]; ls.className='organ-status '+OM_CLS[g.lv];
-  var rt=document.getElementById('organ-ratio');
-  rt.textContent=g.total>0?Math.round(g.ratio*100)+'% 금주 ('+g.sober+'/'+g.total+'일 기록)':'이번달 기록을 시작해보세요';
+
+  var bs = document.getElementById('brain-st');
+  bs.textContent = OM_LABELS[g.lv];
+  bs.className = 'organ-status ' + OM_CLS[g.lv];
+
+  var ls = document.getElementById('liver-st');
+  ls.textContent = OM_LABELS[g.lv];
+  ls.className = 'organ-status ' + OM_CLS[g.lv];
+
+  var rt = document.getElementById('organ-ratio');
+  if (g.total > 0) {
+    rt.textContent =
+      '실천 점수 ' + Math.round(g.finalScore * 100) + '% · ' +
+      '금주율 ' + Math.round(g.sobrietyRatio * 100) + '% · ' +
+      '기록률 ' + Math.round(g.recordRatio * 100) + '% ' +
+      '(금주 ' + g.sober + '일 / 음주 ' + g.drink + '일 / 미기록 ' + g.missed + '일)';
+  } else {
+    rt.textContent = '이번달 기록을 시작해보세요';
+  }
 }
 
-// ── 프리뷰 ─────────────────────────────────────
 var PV_COLS=['rgba(240,237,230,.25)','#e05555','#e09060','#e8c87a','#c8d5a2','#a8d5a2'];
 var PV_NAMES=['없음','심각','위험','주의','양호','매우 건강'];
 
 function initPvBtns(){
   var c=document.getElementById('pv-btns');
   var html='';
-  for(var i=0;i<6;i++) html+='<button class="pv-btn" id="pb'+i+'" onclick="updatePV('+i+')">'+(i===0?'없음':i+'단계')+'</button>';
+  for(var i=0;i<6;i++){
+    html += '<button class="pv-btn" id="pb'+i+'" onclick="updatePV('+i+')">'+(i===0?'없음':i+'단계')+'</button>';
+  }
   c.innerHTML=html;
 }
-
 function togglePreview(){
   var el=document.getElementById('pv-wrap');
   var btn=document.getElementById('pv-toggle');
@@ -485,7 +749,6 @@ function togglePreview(){
   btn.textContent=open?'미리보기':'닫기';
   if(!open) updatePV(5);
 }
-
 function updatePV(lv){
   var pulse=(lv<=2 && lv>0);
   setOrganElBrain('pv-brain', lv, pulse);
@@ -503,7 +766,6 @@ function updatePV(lv){
   }
 }
 
-// ── 오늘 기록 ───────────────────────────────────
 function pick(status){
   sel=status;
   document.getElementById('btn-sober').className='cbtn'+(status==='sober'?' sober':'');
@@ -513,146 +775,246 @@ function pick(status){
 }
 
 function saveToday(){
-  if(!sel){ showToast('먼저 오늘 상태를 선택해주세요.'); return; }
+  if(!sel){
+    showToast('먼저 오늘 상태를 선택해주세요.');
+    return;
+  }
+
   var today=todayStr();
-  var amount=sel==='sober'?'':document.getElementById('amount').value;
-  D.logs[today]={status:sel, amount:amount.trim(), memo:document.getElementById('memo').value.trim()};
-  if(sel==='sober') document.getElementById('amount').value='';
+  var memo=document.getElementById('memo').value.trim();
+
+  if(sel==='sober'){
+    D.logs[today]={
+      status:'sober',
+      amount:'',
+      memo:memo
+    };
+    clearDrinkInputs();
+  } else {
+    var drinkDetails = getDrinkDetailsFromForm();
+    if(!drinkDetails){
+      showToast('술 종류, 단위, 수량을 선택해주세요.');
+      return;
+    }
+
+    D.logs[today]={
+      status:'drink',
+      amount:buildDrinkDisplay(drinkDetails),
+      memo:memo,
+      drinkDetails:drinkDetails
+    };
+  }
+
   var streak=calcStreak(D.logs);
   if(streak>D.best) D.best=streak;
   saveD();
   render();
+
   var msgs=['첫 금주일이에요. 잘 버텼어요.','이어가고 있어요.','뇌가 새 패턴을 만들고 있어요.','허전함이 줄어들 거예요.','대단해요. 계속 이어가요.'];
   if(sel==='sober'){
     var i=streak<=1?0:streak<4?1:streak<8?2:streak<15?3:4;
     showToast((streak>0?streak+'일 연속 — ':'')+msgs[i]);
-  } else showToast('기록했어요. 오늘은 그랬지만 내일이 있어요.');
+  } else {
+    showToast('기록했어요. 오늘은 그랬지만 내일이 있어요.');
+  }
 }
 
 function showToast(msg){
   var el=document.getElementById('toast');
-  el.textContent=msg; el.style.display='block';
+  el.textContent=msg;
+  el.style.display='block';
   clearTimeout(el._t);
-  el._t=setTimeout(function(){el.style.display='none';},4000);
+  el._t=setTimeout(function(){ el.style.display='none'; }, 4000);
 }
 
-// ── 렌더 ───────────────────────────────────────
 function render(){
   var now=new Date(), today=todayStr();
   var streak=calcStreak(D.logs);
+  var levelData = getLevel();
+
   document.getElementById('hdr-date').textContent=(now.getMonth()+1)+'/'+now.getDate();
-  document.getElementById('s-streak').textContent=streak>0?'🔥 '+streak:String(streak);
-  document.getElementById('s-best').textContent=D.best>0?'🏆 '+D.best:String(D.best);
-  var ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
-  var sm=Object.keys(D.logs).filter(function(k){return k.indexOf(ym)===0 && D.logs[k].status==='sober';}).length;
-  document.getElementById('s-month').textContent=sm>0?'⭐ '+sm:String(sm);
+  document.getElementById('s-streak').textContent = streak>0 ? '🔥 '+streak : String(streak);
+  document.getElementById('s-best').textContent = D.best>0 ? '🏆 '+D.best : String(D.best);
+
+  var sm = levelData.sober;
+  document.getElementById('s-month').textContent = sm>0 ? '⭐ '+sm : String(sm);
+
   if(D.logs[today]){
     var log=D.logs[today];
     pick(log.status);
-    document.getElementById('amount').value=log.amount||'';
-    document.getElementById('memo').value=log.memo||'';
+    document.getElementById('memo').value = log.memo || '';
+    if(log.status === 'drink' && log.drinkDetails){
+      fillDrinkInputs(log.drinkDetails);
+    } else {
+      clearDrinkInputs();
+    }
   } else {
     sel=null;
     document.getElementById('btn-sober').className='cbtn';
     document.getElementById('btn-drink').className='cbtn';
     document.getElementById('amount-inp').className='inp';
     document.getElementById('memo-inp').className='inp';
-    document.getElementById('amount').value='';
     document.getElementById('memo').value='';
+    clearDrinkInputs();
   }
+
   renderCal();
   renderLog();
   renderOrgans();
 }
 
-// ── 캘린더 ─────────────────────────────────────
 function renderCal(){
   var now=new Date();
-  if(calY===undefined){ calY=now.getFullYear(); calM=now.getMonth(); }
-  document.getElementById('cal-title').textContent=calY+'년 '+(calM+1)+'월';
+  if(calY===undefined){
+    calY=now.getFullYear();
+    calM=now.getMonth();
+  }
+
+  document.getElementById('cal-title').textContent = calY+'년 '+(calM+1)+'월';
   var today=todayStr();
   var dim=new Date(calY,calM+1,0).getDate();
   var first=new Date(calY,calM,1).getDay();
   var grid=document.getElementById('dgrid');
   grid.innerHTML='';
+
   for(var i=0;i<first;i++){
-    var blank=document.createElement('div'); blank.className='dcell';
-    var bi=document.createElement('div'); bi.className='dinner';
-    blank.appendChild(bi); grid.appendChild(blank);
+    var blank=document.createElement('div');
+    blank.className='dcell';
+    var bi=document.createElement('div');
+    bi.className='dinner';
+    blank.appendChild(bi);
+    grid.appendChild(blank);
   }
+
   for(var d=1;d<=dim;d++){
     var ds=calY+'-'+pad(calM+1)+'-'+pad(d);
     var log=D.logs[ds];
     var isT=(ds===today);
     var cell=document.createElement('div');
     cell.className='dcell'+(log?' click':'');
-    var inn=document.createElement('div'); inn.className='dinner';
+    var inn=document.createElement('div');
+    inn.className='dinner';
     var num=document.createElement('div');
     num.className='dnum'+(isT?' today':'');
     num.textContent=String(d);
     inn.appendChild(num);
+
     if(log){
       var st=document.createElement('div');
       st.className='stamp '+log.status;
       st.textContent=log.status==='sober'?'금주':'음주';
       inn.appendChild(st);
-      (function(ds,log){ cell.onclick=function(){openModal(ds,log);}; })(ds,log);
+      (function(dsCopy, logCopy){
+        cell.onclick=function(){ openModal(dsCopy, logCopy); };
+      })(ds, log);
     }
-    cell.appendChild(inn); grid.appendChild(cell);
+
+    cell.appendChild(inn);
+    grid.appendChild(cell);
   }
 }
-function prevM(){ calM--; if(calM<0){calM=11;calY--;} renderCal(); }
-function nextM(){ calM++; if(calM>11){calM=0;calY++;} renderCal(); }
+function prevM(){
+  calM--;
+  if(calM<0){ calM=11; calY--; }
+  renderCal();
+}
+function nextM(){
+  calM++;
+  if(calM>11){ calM=0; calY++; }
+  renderCal();
+}
 
-// ── 모달 ───────────────────────────────────────
 function openModal(ds,log){
   var p=ds.split('-');
-  document.getElementById('m-date').textContent=p[0]+'년 '+parseInt(p[1])+'월 '+parseInt(p[2])+'일';
+  document.getElementById('m-date').textContent=p[0]+'년 '+parseInt(p[1],10)+'월 '+parseInt(p[2],10)+'일';
+
   var st=document.getElementById('m-status');
   st.textContent=log.status==='sober'?'✓ 금주한 날':'○ 음주한 날';
   st.className='mstatus '+log.status;
+
   var ar=document.getElementById('m-amt-row');
-  if(log.amount){ document.getElementById('m-amt').textContent=log.amount; ar.style.display='flex'; }
-  else ar.style.display='none';
+  var displayAmount = log.amount || (log.drinkDetails ? buildDrinkDisplay(log.drinkDetails) : '');
+  if(displayAmount){
+    document.getElementById('m-amt').textContent=displayAmount;
+    ar.style.display='flex';
+  } else {
+    ar.style.display='none';
+  }
+
+  var alcRow=document.getElementById('m-alc-row');
+  if(log.drinkDetails && typeof log.drinkDetails.pureAlcoholG === 'number'){
+    document.getElementById('m-alc').textContent = log.drinkDetails.pureAlcoholG.toFixed(1) + 'g';
+    alcRow.style.display='flex';
+  } else {
+    alcRow.style.display='none';
+  }
+
   var mr=document.getElementById('m-memo-row');
-  if(log.memo){ document.getElementById('m-memo').textContent=log.memo; mr.style.display='flex'; }
-  else mr.style.display='none';
+  if(log.memo){
+    document.getElementById('m-memo').textContent=log.memo;
+    mr.style.display='flex';
+  } else {
+    mr.style.display='none';
+  }
+
   document.getElementById('modal').style.display='flex';
 }
-function closeModal(){ document.getElementById('modal').style.display='none'; }
+function closeModal(){
+  document.getElementById('modal').style.display='none';
+}
 
-// ── 최근 기록 ───────────────────────────────────
 function renderLog(){
   var list=document.getElementById('log-list');
-  var entries=Object.keys(D.logs).sort(function(a,b){return b<a?-1:b>a?1:0;}).slice(0,10);
-  if(!entries.length){ list.innerHTML='<div class="empty">아직 기록이 없어요</div>'; return; }
+  var entries=Object.keys(D.logs).sort(function(a,b){
+    return b<a ? -1 : b>a ? 1 : 0;
+  }).slice(0,10);
+
+  if(!entries.length){
+    list.innerHTML='<div class="empty">아직 기록이 없어요</div>';
+    return;
+  }
+
   list.innerHTML='';
   for(var i=0;i<entries.length;i++){
     var date=entries[i], log=D.logs[date];
-    var item=document.createElement('div'); item.className='log-item';
+    var item=document.createElement('div');
+    item.className='log-item';
+
     var badge=document.createElement('span');
     badge.className='log-badge '+log.status;
     badge.textContent=log.status==='sober'?'금주':'음주';
-    var info=document.createElement('div'); info.className='log-info';
-    var dt=document.createElement('div'); dt.className='log-date';
+
+    var info=document.createElement('div');
+    info.className='log-info';
+
+    var dt=document.createElement('div');
+    dt.className='log-date';
     dt.textContent=date.slice(5).replace('-','/');
     info.appendChild(dt);
+
     var parts=[];
     if(log.amount) parts.push(log.amount);
     if(log.memo) parts.push(log.memo);
+
     if(parts.length){
-      var mm=document.createElement('div'); mm.className='log-memo';
+      var mm=document.createElement('div');
+      mm.className='log-memo';
       mm.textContent=parts.join(' · ');
       info.appendChild(mm);
     }
-    item.appendChild(badge); item.appendChild(info);
+
+    item.appendChild(badge);
+    item.appendChild(info);
     list.appendChild(item);
   }
 }
 
 // ── 알림 ───────────────────────────────────────
 function reqNotif(){
-  if(!('Notification' in window)){ alert('이 브라우저는 알림을 지원하지 않아요.'); return; }
+  if(!('Notification' in window)){
+    alert('이 브라우저는 알림을 지원하지 않아요.');
+    return;
+  }
   Notification.requestPermission().then(function(perm){
     if(perm==='granted'){
       document.getElementById('notif-banner').style.display='none';
@@ -665,28 +1027,38 @@ function schedAt(h,min,cb){
   var now=new Date(), t=new Date();
   t.setHours(h,min,0,0);
   if(t<=now) t.setDate(t.getDate()+1);
-  setTimeout(function(){ cb(); schedAt(h,min,cb); }, t-now);
+  setTimeout(function(){
+    cb();
+    schedAt(h,min,cb);
+  }, t-now);
 }
 function schedNotifs(){
-  if(typeof Notification==='undefined'||Notification.permission!=='granted') return;
+  if(typeof Notification==='undefined' || Notification.permission!=='granted') return;
   schedAt(18,0,function(){
     var idx=Math.floor(Math.random()*ALERTS.length);
     new Notification('🧠 오늘의 경각심',{body:ALERTS[idx].slice(0,80)+'...'});
   });
   schedAt(22,0,function(){
-    if(!D.logs[todayStr()]) new Notification('🍶 금주 체크',{body:'오늘 기록 안 했어요. 30초만요!'});
+    if(!D.logs[todayStr()]){
+      new Notification('🍶 금주 체크',{body:'오늘 기록 안 했어요. 30초만요!'});
+    }
   });
 }
 function checkNotif(){
   if(typeof Notification==='undefined') return;
-  if(Notification.permission==='default') document.getElementById('notif-banner').style.display='flex';
-  else if(Notification.permission==='granted') schedNotifs();
+  if(Notification.permission==='default'){
+    document.getElementById('notif-banner').style.display='flex';
+  } else if(Notification.permission==='granted'){
+    schedNotifs();
+  }
 }
 
 // ── 초기화 ─────────────────────────────────────
 loadD();
 initAlert();
 initPvBtns();
+refreshUnitOptions();
+updateEstimateBox();
 render();
 checkNotif();
 </script>
